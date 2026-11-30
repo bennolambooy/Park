@@ -1,5 +1,5 @@
 {
-  "bijgewerkt": "2026-11-29",
+  "bijgewerkt": "2026-11-30",
   "logostijl": "groen",
   "toon_adres": true,
   "algemeen": {
@@ -46,24 +46,6 @@
       "eind": "2027-03-20",
       "tijd": null,
       "tekst": "Winteratelier · 27 november 2026 t/m 20 maart 2027"
-    },
-    {
-      "id": "https://hetparkinrotterdam.nl/agenda/rotterdam-philharmonic-orchestra-academy-2026",
-      "url": "https://hetparkinrotterdam.nl/agenda/rotterdam-philharmonic-orchestra-academy-2026",
-      "titel": "Rotterdam Philharmonic Orchestra Academy",
-      "start": "2026-11-29",
-      "eind": "2026-11-29",
-      "tijd": "11:30",
-      "tekst": "Rotterdam Philharmonic Orchestra Academy · zo 29 november, 11:30 uur"
-    },
-    {
-      "id": "https://hetparkinrotterdam.nl/agenda/pak-de-draad-weer-op",
-      "url": "https://hetparkinrotterdam.nl/agenda/pak-de-draad-weer-op",
-      "titel": "Pak de draad op",
-      "start": "2026-11-29",
-      "eind": "2026-11-29",
-      "tijd": "13:00",
-      "tekst": "Pak de draad op · zo 29 november, 13:00 uur"
     },
     {
       "id": "https://hetparkinrotterdam.nl/agenda/vaste-prik-dec-2",
@@ -210,5 +192,5 @@
       "tekst": "Winterwandeling met Ferrie Weeda · zo 17 januari, 13:30 uur"
     }
   ],
-  "versie": "e4e2a3315dcd95f3"
+  "versie": "bb34924d267dee04"
 }
