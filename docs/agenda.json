@@ -1,5 +1,5 @@
 {
-  "bijgewerkt": "2026-12-01",
+  "bijgewerkt": "2026-12-03",
   "logostijl": "groen",
   "toon_adres": true,
   "algemeen": {
@@ -46,15 +46,6 @@
       "eind": "2027-03-20",
       "tijd": null,
       "tekst": "Winteratelier · 27 november 2026 t/m 20 maart 2027"
-    },
-    {
-      "id": "https://hetparkinrotterdam.nl/agenda/vaste-prik-dec-2",
-      "url": "https://hetparkinrotterdam.nl/agenda/vaste-prik-dec-2",
-      "titel": "Vaste prik op woensdag",
-      "start": "2026-12-02",
-      "eind": "2026-12-02",
-      "tijd": "13:00",
-      "tekst": "Vaste prik op woensdag · wo 2 december, 13:00 uur"
     },
     {
       "id": "https://hetparkinrotterdam.nl/agenda/imme-en-julia-adriana",
@@ -192,5 +183,5 @@
       "tekst": "Winterwandeling met Ferrie Weeda · zo 17 januari, 13:30 uur"
     }
   ],
-  "versie": "0fc75adb51a8861a"
+  "versie": "54c154bdff2d188e"
 }
