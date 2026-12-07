@@ -120,7 +120,7 @@ button.kalrij{width:100%;border:0;border-top:1px solid #e2e7de;border-radius:0;b
 @media(max-width:800px){.columns,.admin-columns{grid-template-columns:1fr}.shell{padding:22px 18px 42px}.topbar{margin-bottom:30px}.panel{padding:21px}.agenda-item{align-items:start;flex-direction:column}nav{gap:12px}}
 @media(prefers-reduced-motion:no-preference){button,.button{transition:background .15s,filter .15s}}
 /* UX: stappen bovenaan, bevestiging op de knop, voorbeeldpijl, benoemde overslaanknop, actuele blok in beheer */
-.stappen{margin:0 0 8px;padding-left:22px;max-width:640px;font-size:15px;color:#3d5a47}.stappen li{margin-bottom:4px;padding-left:4px}.stappen a{font-size:14px}
+.stappen{margin:0 0 8px;padding-left:22px;max-width:640px;font-size:15px}.stappen li{margin-bottom:4px;padding-left:4px}.stappen a{font-size:14px}
 button.gekopieerd{background:#00752e;color:#fff}
 .naam-voorbeeld .pijl{display:inline-block;margin-right:6px;font-size:12px;color:#00752e;transition:transform .15s}
 .naam-voorbeeld[aria-expanded="true"] .pijl{transform:rotate(90deg)}
@@ -129,3 +129,12 @@ button.gekopieerd{background:#00752e;color:#fff}
 #nu-in-handtekening img{display:block;width:100%;max-width:420px;height:auto;margin:4px 0 14px}
 #nu-in-handtekening .fine{margin:0;max-width:560px}
 @media(max-width:600px){.bloei-keuze{flex-wrap:wrap}.bloei-keuze .bloei-acties{width:100%}}
+/* Huisstijl hetparkinrotterdam.nl: witte achtergrond, Park-groen als tekstkleur,
+   koppen zonder vet (Walsheim Medium), knoppen met 10px hoeken, lichtgroene vlakken. */
+:root{background:#fff;color:#00752e}
+h2,h3{font-weight:400}
+.button,button{border-radius:10px}
+.panel{border-color:transparent;background:rgba(0,117,47,.06);border-radius:10px}
+.field input,.field select,.kleur-optie{border-color:#b9d2bf}
+.kal,button.kalrij,.kallabel{background:#fff}
+.medewerker-rij,.collega,.bloei-keuze+.bloei-keuze,.agenda-item,.persoon-editor,.bloei-selectie,.bloei-editor,.topbar{border-color:#cfe0d3}
