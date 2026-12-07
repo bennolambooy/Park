@@ -163,3 +163,93 @@ h2,h3{font-weight:400}
 .meer-groep{margin:4px 0 0}.meer-groep .fine{margin-bottom:12px}
 .algemeen-indeling form>.fine{margin:10px 0 0}
 .kleurkeuze.groep{margin-bottom:0;padding-bottom:16px}.meer-groep{border-top:1px solid #cfe0d3;padding-top:14px}
+/* ===== Ontwerp december 2026: rustig, zoals hetparkinrotterdam.nl =====
+   Logo linksboven, één kop per pagina (Roslindale 48), lijsten in Walsheim 28,
+   handtekening op een lichtgroen vel, knoppen zoals de site (16px, 10px hoeken). */
+:root{font-size:18px;line-height:23px}
+.shell{max-width:none;padding:24px 40.96px 96px}
+.topbar{border:0;padding:0;margin:0 0 72px}
+.brand img{width:144px}
+nav{font-size:16px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+nav button,#uitloggen{background:none;border:0;color:#00752e;padding:0;font-size:16px}
+main{max-width:860px}
+h1{font-size:48px;line-height:52.8px;letter-spacing:0;margin:0 0 40px}
+.button,button{font-size:16px;line-height:16px;padding:11.2px 17.6px;border-radius:10px}
+.secondary{background:#fff}
+.status{font-size:16px}
+.notice{border:0;background:rgba(0,117,46,.06);border-radius:10px}
+.vel{background:rgba(0,117,46,.06);border-radius:10px;padding:40px 48px}
+.vel .signature-wrap{background:#fff;border-radius:6px;padding:28px 32px}
+.namen{list-style:none;margin:0;padding:0}
+.namen .naam-voorbeeld,.namen button.naam-voorbeeld{display:block;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:7px 0;color:#00752e;font-size:28px;line-height:30.8px;letter-spacing:-.56px;text-decoration:none}
+.namen .naam-voorbeeld:hover{opacity:.7;filter:none}
+.namen .collega,.namen .medewerker-rij{border:0;padding:0;display:block}
+.collega .kaart-voorbeeld{margin:16px 0 32px}
+.collega .kaart-voorbeeld .signature-wrap{padding:28px 32px}
+.collega>.status,.kaart-voorbeeld .status{margin-top:12px}
+.naamregel{font-size:28px;line-height:30.8px;letter-spacing:-.56px;margin:0 0 24px}
+#detail .actions,.kaart-voorbeeld .actions{margin-top:24px}
+.tekstlink{font-size:16px;margin-top:0}
+.installatie{margin-top:72px;font-size:16px}.installatie summary{font-size:16px}
+.installatie>p{margin-top:16px}
+/* Beheer */
+.tabs{display:flex;gap:28px;margin:-8px 0 40px;border-bottom:1px solid #cfe0d3;overflow-x:auto}
+.tabs button{background:none;border:0;border-radius:0;color:#00752e;padding:0 0 12px;opacity:.55;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-current]{opacity:1;border-bottom-color:#00752e}
+.tabs button:hover{filter:none;opacity:1}
+.nieuw-regel{display:block;background:none;border:0;padding:7px 0;color:#00752e;opacity:.45;font-size:28px;line-height:30.8px;letter-spacing:-.56px}
+.nieuw-regel:hover{opacity:1;filter:none}
+.terug{background:none;border:0;padding:0;color:#00752e;opacity:.7;margin-bottom:16px}
+.visueel-verborgen{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.persoon-editor{border:0;margin:0;padding:0}
+.sig-bewerk{font:14px/1.4 Arial,Helvetica,sans-serif;color:#1d1d1b}
+.sig-bewerk p{margin:0 0 16px}
+.sig-bewerk .regel{display:block}
+.sig-bewerk input{font:inherit;color:inherit;border:0;border-radius:4px;background:rgba(0,117,46,.08);padding:1px 4px;margin:0 0 2px -4px;width:min(100%,420px)}
+.sig-bewerk .naam input{font-weight:700}
+.sig-bewerk input:focus{outline:2px solid #00752e;outline-offset:0}
+.sig-rest{margin-top:16px;pointer-events:none}
+#persoon-extra{gap:24px;margin-top:24px}.verwijder-link{color:#a3261b}
+#herlaad{display:block;margin-top:40px;opacity:.6}
+.keus-rij{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e1ece4}
+.keus{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left;background:none;border:0;border-radius:0;color:#00752e;padding:12px 0}
+.keus:hover{filter:none}.keus:hover .bol{background:rgba(0,117,46,.1)}
+.keus .bol{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #00752e;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.keus.aan .bol,.keus.aan:hover .bol{background:#00752e}.keus.aan .bol::after{content:"✓"}
+.keus .t{display:block;font-size:24px;line-height:28px;letter-spacing:-.5px}
+.keus .s{display:block;font-size:12px;line-height:16px;font-weight:500;color:#00752e;margin-top:3px}
+.agenda-item{padding:0;display:flex;flex-direction:row!important;align-items:center!important}.agenda-item:last-child{border-bottom:1px solid #e1ece4}
+.bloei-overslaan,button.bloei-overslaan{flex:none;width:40px;height:40px;padding:0;border:0;background:none;color:#00752e;opacity:.4;font:24px/1 Arial,sans-serif;text-decoration:none}
+.bloei-overslaan:hover{opacity:1;background:rgba(0,117,46,.08)}
+.bloei-keuze{padding:0;gap:8px;border-bottom:1px solid #e1ece4}.bloei-keuze+.bloei-keuze{border-top:0}
+.bloei-selectie{border:0;padding:0;margin:0 0 16px}
+#bloei-herstel .bloei-keuze{padding:8px 0;font-size:16px}
+#nu-beeld{display:block;width:100%;max-width:420px;height:auto;margin:0 0 32px}
+#bloeikalender .actions{margin-top:8px}
+#bloei-overzicht,#bloei-verborgen{margin-top:32px;font-size:16px}
+#agenda-meer{margin-top:16px}
+.algemeen-indeling{grid-template-columns:minmax(0,1fr) 380px;gap:40px}
+.algemeen-voorbeeld{padding:0;background:none}.algemeen-voorbeeld .vel{padding:20px}.algemeen-voorbeeld .signature-wrap{padding:20px}
+#algemeen-velden{display:block}
+.rij{display:block;padding:10px 0;border-bottom:1px solid #e1ece4;margin:0}
+.rij .k{display:block;font-size:12px;line-height:16px;font-weight:500;padding:0;margin:0}
+.rij .v{display:block;width:100%;font-size:18px;line-height:23px;color:#00752e;border:0;border-radius:4px;background:rgba(0,117,46,.07);padding:3px 6px;margin:4px 0 0 -6px}
+.rij .v:focus{outline:2px solid #00752e;outline-offset:0}
+.kleurkeuze.rij{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;border-width:0 0 1px}
+.kleurkeuze.rij legend{float:left;width:100%;margin-bottom:6px}
+.kleurkeuze.rij .kleur-optie{flex:none;min-width:0;flex-direction:row;align-items:center!important;gap:6px!important;padding:0;border:0;background:none;box-shadow:none;font-size:16px}
+.kleurkeuze.rij .kleur-optie input{position:static;accent-color:#00752e}
+.vinkje.rij{display:flex;font-size:16px;margin:0}
+#algemeen-acties{margin-top:32px}
+.login{background:none;padding:0}
+@media(max-width:900px){.algemeen-indeling{grid-template-columns:1fr}.algemeen-voorbeeld{grid-row:auto}.algemeen-indeling>form{grid-row:auto}}
+@media(max-width:600px){
+  .shell{padding:20px 16px 64px}.topbar{margin-bottom:40px;flex-wrap:nowrap;align-items:center}.brand img{width:120px}
+  h1{font-size:38px;line-height:42px;margin-bottom:28px}
+  .namen .naam-voorbeeld,.nieuw-regel,.naamregel{font-size:24px;line-height:28px}
+  .vel{padding:16px;margin:0 -16px;border-radius:0}.vel .signature-wrap,.collega .kaart-voorbeeld .signature-wrap{padding:20px}
+  #detail .actions button,.kaart-voorbeeld .actions button,#opslaan,#algemeen-acties button{flex:1}
+  .keus .t{font-size:20px;line-height:24px}
+  .tabs{gap:20px}
+}
+.bloei-keuze .keus{flex:1 1 auto;min-width:0}.keus>span:last-child{min-width:0}.keus .t{overflow-wrap:anywhere}

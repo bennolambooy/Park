@@ -97,10 +97,11 @@ try {
   assert.equal(await page.locator('#login').isVisible(), false, 'no second login screen');
   assert.equal(writes, 0);
   assert.equal(await page.locator('#algemeen-editor').isVisible(),false);
-  await page.locator('#algemeen-bewerken').click();
+  await page.locator('[data-tab="algemeen-beheer"]').click();
   assert.equal(await page.locator('#algemeen-form #toon-adres').count(),1);
   assert.equal(await page.locator('#algemeen-form input[name="logostijl"]').count(),3);
   assert.equal(await page.locator('#algemeen-form button:not([type="button"])').count(),1);
+  await page.locator('[data-tab="agenda-beheer"]').click();
   assert.equal(await page.locator('#agenda .agenda-item').count(), 5);
   assert.equal(await page.locator('#agenda-meer').getAttribute('aria-expanded'), 'false');
   await page.locator('#agenda-meer').click();
@@ -109,11 +110,12 @@ try {
   await page.locator('#agenda-meer').click();
   assert.equal(await page.locator('#agenda .agenda-item').count(), 5);
   assert.equal(await page.locator('#bloeiagenda').count(), 0);
-  assert.match((await page.locator('#bloei-keuzes .bloei-planning').allTextContents()).join(' '), /Vandaag|Komende 7 dagen/);
+  assert.match((await page.locator('#bloei-keuzes .bloei-planning').allTextContents()).join(' '), /vandaag|komende 7 dagen/i);
   assert.equal(await page.locator('#wachtwoord').inputValue(), '');
   assert.equal(await page.evaluate(() => localStorage.getItem('parksleutel')), null);
   assert.equal(await page.locator('#persoon-editor').isVisible(),false);
   assert.equal(await page.locator('#medewerkers-beheer').count(),1);
+  await page.locator('[data-tab="medewerkers-beheer"]').click();
   await page.locator('#nieuw').click();
   await page.locator('#naam').fill('Zoë van het Park');
   await page.locator('#functie').fill('Hovenier & beheer');
@@ -151,12 +153,13 @@ try {
 
   // Pin, then unpin, using ids; the preview changes only after public confirmation.
   const pin = agenda.events.find(ev => ev.id !== agenda.gekozen_id);
+  await page.locator('[data-tab="agenda-beheer"]').click();
   await page.locator('[data-pin="' + pin.id + '"]').click();
   await page.waitForFunction(() => document.querySelector('#agenda-status').textContent.startsWith('Opgeslagen.'));
   assert.equal(await page.locator('#algemeen-opslaan').isEnabled(), true, 'publication cannot freeze other controls');
   await page.waitForFunction(() => document.querySelector('#agenda-status').textContent.startsWith('Gepubliceerd.'));
   assert.equal(agenda.gekozen_id, pin.id);
-  assert.equal(await page.locator('#agenda .badge').filter({hasText:'Vastgezet'}).count(), 1);
+  assert.equal(await page.locator('#agenda [data-pin="'+pin.id+'"][aria-checked="true"]').count(), 1);
   await page.locator('[data-pin=""]').click();
   await page.waitForFunction(() => document.querySelector('#agenda-status').textContent.startsWith('Gepubliceerd.'));
   assert.equal(agenda.gekozen_id, agenda.events[0].id);
@@ -170,14 +173,15 @@ try {
   assert.equal(await page.locator('#agenda > .agenda-item [data-pin="'+pin.id+'"]').count(),0);
   assert.notEqual(agenda.gekozen_id,pin.id);
   assert.deepEqual(files['data/instellingen.json'].data.agenda_verborgen,[{id:pin.id,start:pin.start,eind:pin.eind}]);
-  await page.reload();await page.locator('#agenda-herstel').waitFor();
-  await page.locator('#algemeen-bewerken').click();
+  await page.reload();await page.locator('#agenda-herstel').waitFor({state:'attached'});
+  await page.locator('[data-tab="agenda-beheer"]').click();
   await page.locator('#agenda-herstel > summary').click();
   await page.locator('#agenda-herstel [data-agenda-skip="'+pin.id+'"]').click();
   await page.waitForFunction(()=>document.querySelector('#agenda-status').textContent.startsWith('Gepubliceerd.'));
   assert.deepEqual(files['data/instellingen.json'].data.agenda_verborgen,[]);
   assert.equal(await page.locator('[data-pin="'+pin.id+'"]').count(),1);
 
+  await page.locator('[data-tab="algemeen-beheer"]').click();
   await page.locator('input[value="groen"]').check();
   assert.equal(await page.locator('#persoon-preview, #preview-wissel').count(), 0, 'person form has no preview or preview controls');
   await page.locator('#algemeen-opslaan').click();
@@ -241,7 +245,7 @@ try {
   assert.match(addressHtml, /Baden Powelllaan 2/);
   await page.reload(); await page.locator('#beheer').waitFor({state:'visible'});
   assert.equal(await page.locator('#toon-adres').isChecked(), true);
-  if(!await page.locator('#algemeen-editor').isVisible())await page.locator('#algemeen-bewerken').click();
+  if(!await page.locator('#algemeen-editor').isVisible())await page.locator('[data-tab="algemeen-beheer"]').click();
   await page.locator('#toon-adres').uncheck();
   await page.locator('#algemeen-opslaan').click();
   await page.waitForFunction(() => document.querySelector('#algemeen-status').textContent.startsWith('Gepubliceerd.'));
@@ -270,17 +274,15 @@ try {
   assert.equal(new URL(await copy.locator('#handtekening img').first().getAttribute('src')).pathname, visibleLogo, 'copy keeps the displayed logo colour');
 
   await copy.goto(base);
-  await copy.locator('[data-copy="1"]').waitFor();
-  assert.equal(await copy.locator('#titel').innerText(), 'Handtekeningen');
+  await copy.locator('[data-copy="1"]').waitFor({state:'attached'});
+  assert.equal(await copy.locator('#titel').innerText(), 'Handtekening');
   assert.equal(await copy.locator('.eyebrow').count(), 0);
   assert.equal(await copy.locator('#intro').count(), 0);
-  assert.equal(await copy.locator('#installeren').getAttribute('open'), '');
+  assert.equal(await copy.locator('#installeren').getAttribute('open'), null, 'help stays folded');
   assert.equal(await copy.locator('[data-html="0"]').isVisible(), false);
   assert.equal(await copy.locator('#kaart-0').isVisible(), false);
-  assert.equal(await copy.locator('#overzicht .panel').count(), 2);
-  assert.equal(await copy.locator('.medewerkers .collega').count(), 1);
   assert.equal(await copy.locator('.extra-opties').count(), 0);
-  assert.equal(await copy.locator('.collega').count(), 1);
+  assert.equal(await copy.locator('#overzicht .collega').count(), 2, 'one list: colleagues and the general signature');
   assert.equal(await copy.locator('#overzicht [data-copy]').count(), 2);
   assert.equal(await copy.locator('#kaart-1').isVisible(), false);
   assert.equal(await copy.locator('[data-preview="1"]').getAttribute('aria-expanded'), 'false');
@@ -289,19 +291,20 @@ try {
   await copy.locator('[data-preview="1"]').click();
   assert.equal(await copy.locator('#detail').isVisible(), false);
   const overviewLogo = new URL(await copy.locator('#kaart-0 img').first().getAttribute('src')).pathname;
+  await copy.locator('[data-preview="1"]').click();
   await copy.locator('[data-copy="1"]').click();
   await copy.waitForFunction(() => document.querySelector('#kaart-status-1').textContent.startsWith('Gekopieerd.'));
   const galleryHtml = await copy.evaluate(async () => (await (await navigator.clipboard.read())[0].getType('text/html')).text());
   assert.match(galleryHtml, /Zoë van het Park/);
   assert.ok(galleryHtml.includes(overviewLogo), 'colleague copy uses the same global colour as the general preview');
-  assert.equal(await copy.locator('#kaart-1').isVisible(), false);
+  await copy.locator('[data-preview="0"]').click();
+  assert.equal(await copy.locator('#kaart-1').isVisible(), false, 'one open name at a time');
   await copy.locator('[data-copy="0"]').click();
   await copy.waitForFunction(()=>document.querySelector('#kaart-status-0').textContent.startsWith('Gekopieerd.'));
   assert.match(await copy.evaluate(()=>navigator.clipboard.readText()),/Met vriendelijke groet,[\s\S]*Stichting het Park/);
-  assert.equal(await copy.locator('#kaart-0').isVisible(),false,'copy does not leave collapsed preview open');
-  await copy.locator('[data-preview="0"]').click();
-  await copy.locator('[data-html="0"]').click();
-  await copy.waitForFunction(() => document.querySelector('#kaart-status-0').textContent === 'HTML-code gekopieerd.');
+  await copy.locator('#installeren > summary').click();
+  await copy.locator('#kopieer-html').click();
+  await copy.waitForFunction(() => document.querySelector('#kopieer-html').textContent === 'HTML-code gekopieerd.');
   const sourceHtml = await copy.evaluate(() => navigator.clipboard.readText());
   assert.ok(!sourceHtml.includes('<table'));
   assert.match(sourceHtml, /handtekening-mail.png/);
@@ -318,11 +321,6 @@ try {
     await copy.setViewportSize({width,height:844});
     assert.ok(await copy.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overview fits ${width}px`);
     assert.ok(await copy.locator('.signature-wrap:visible').evaluateAll(els => els.every(el => el.scrollWidth <= el.clientWidth + 1)), `all variants fit ${width}px`);
-    assert.ok(await copy.locator('.collega').evaluate(el => {
-      const name = el.querySelector('[data-preview]').getBoundingClientRect();
-      const button = el.querySelector('[data-copy]').getBoundingClientRect();
-      return button.left >= name.right;
-    }), `copy button stays to the right at ${width}px`);
     await page.setViewportSize({width,height:844});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `admin fits ${width}px`);
     assert.equal(await page.locator('#persoon-preview').count(), 0, `no person preview at ${width}px`);
@@ -331,39 +329,26 @@ try {
   await copy.screenshot({path:'test-results/overzicht-mobiel.png',fullPage:true});
   for (const variant of ['groen', 'seizoen']) {
     agenda.logostijl = variant;
-    await copy.reload(); await copy.locator('[data-copy="1"]').waitFor();
-    assert.equal(await copy.locator('#overzicht .panel').count(), 2);
+    await copy.reload(); await copy.locator('[data-copy="1"]').waitFor({state:'attached'});
+    assert.equal(await copy.locator('#overzicht .collega').count(), 2);
     assert.match(await copy.locator('#kaart-0 img').first().getAttribute('src'), new RegExp('woordbeeld-' + variant));
+    await copy.locator('[data-preview="1"]').click();
     await copy.locator('[data-copy="1"]').click();
     await copy.waitForFunction(() => document.querySelector('#kaart-status-1').textContent.startsWith('Gekopieerd.'));
     const colourCopy = await copy.evaluate(async () => (await (await navigator.clipboard.read())[0].getType('text/html')).text());
     assert.match(colourCopy, new RegExp('woordbeeld-' + variant));
   }
 
-  // Multiple colleagues stay together in one card, with dividers only between rows.
+  // More colleagues simply extend the one list of names.
   publicPeople.personen.push({id:'test-collega-twee',naam:'Tweede collega',functie:'Medewerker',telefoon:''});
-  await copy.reload(); await copy.locator('[data-copy="2"]').waitFor();
-  assert.equal(await copy.locator('.medewerkers').count(), 1);
-  assert.equal(await copy.locator('.medewerkers .collega').count(), 2);
-  assert.equal(await copy.locator('.collega').last().evaluate(el => getComputedStyle(el).borderTopWidth), '1px');
-  assert.equal(await copy.locator('.collega').last().locator('.medewerker-rij > span').nth(0).innerText(),'Medewerker');
-  assert.equal(await copy.locator('.collega').last().locator('.medewerker-rij > span').nth(1).innerText(),'—');
+  await copy.reload(); await copy.locator('[data-copy="2"]').waitFor({state:'attached'});
+  assert.equal(await copy.locator('#overzicht .collega').count(), 3);
+  await copy.locator('[data-preview="2"]').click();
   await copy.locator('[data-copy="2"]').click();
   await copy.waitForFunction(() => document.querySelector('#kaart-status-2').textContent.startsWith('Gekopieerd.'));
   assert.match(await copy.evaluate(() => navigator.clipboard.readText()), /Tweede collega/);
   await copy.setViewportSize({width:1100,height:1000});
   await page.setViewportSize({width:1100,height:1000});
-  assert.equal(await copy.locator('.collega .medewerker-rij').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns),await page.locator('#personenlijst .medewerker-rij').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns),'employee columns match admin exactly');
-  for(const width of [390,1100]){
-    await copy.setViewportSize({width,height:1000});
-    assert.ok(await copy.locator('.collega').last().evaluate(el=>{
-      const row=el.querySelector('.medewerker-rij').getBoundingClientRect(), status=el.querySelector('.status').getBoundingClientRect();
-      return status.top>=row.bottom+11 && Math.abs(status.left-row.left)<1;
-    }),'copy feedback has its own left-aligned line below the employee row');
-  }
-  for(const card of await copy.locator('#overzicht > .panel').all()){
-    assert.ok(await card.evaluate(el=>Math.abs(el.getBoundingClientRect().width-document.querySelector('main').getBoundingClientRect().width)<1),'home cards fill the same content width as admin cards');
-  }
   if (!(await copy.locator('#kaart-0').isVisible())) await copy.locator('[data-preview="0"]').click();
   assert.equal(await copy.locator('#kaart-0 img').last().evaluate(el=>el.getBoundingClientRect().width),420,'the dynamic image has its intended desktop width');
   await copy.screenshot({path:'test-results/overzicht-kaarten-desktop.png',fullPage:true});
@@ -375,7 +360,7 @@ try {
   await page.goto(base + 'beheer.html');
   await page.locator('#bloei-velden').waitFor({state:'visible'});
   assert.match(page.url(), /admin\.html#bloeikalender$/);
-  assert.equal(await page.locator('h1').innerText(), 'Beheer');
+  assert.equal(await page.locator('h1').innerText(), 'Aanpassen');
   assert.equal(await page.locator('#login').isVisible(), false);
   assert.equal(await page.locator('a[href="beheer.html"]').count(), 0);
   assert.equal(await page.locator('.brand img').count(), 1);
@@ -388,10 +373,10 @@ try {
   assert.equal(files['data/bloeikalender.json'].data.vastgezet.id,files['data/bloeikalender.json'].data.entries[bloomIndex].id);
   assert.ok(files['data/bloeikalender.json'].data.vastgezet.tot>='2026-09-16');
   assert.equal(await page.locator('#bloei-keuzes .bloei-planning:visible').count(),1);
-  assert.equal(await page.locator('#bloei-keuzes .bloei-planning:visible').innerText(),'Komende 7 dagen');
+  assert.equal(await page.locator('#bloei-keuzes .bloei-planning:visible').innerText(),'In de handtekening: komende 7 dagen');
   assert.equal(await page.locator('#bloeiagenda').count(),0,'planning is merged into the plant list');
   await page.reload();await page.locator('#bloei-velden').waitFor({state:'visible'});
-  assert.equal(await page.locator('#bloei-keuzes [data-vast="'+bloomIndex+'"]').innerText(),'Maak los');
+  assert.equal(await page.locator('#bloei-keuzes [data-vast="'+bloomIndex+'"]').getAttribute('aria-pressed'),'true');
   await page.locator('#bloei-keuzes [data-vast="'+bloomIndex+'"]').click();
   await page.waitForFunction(()=>document.querySelector('#bloei-status').textContent.startsWith('Opgeslagen.'));
   assert.equal(files['data/bloeikalender.json'].data.vastgezet,undefined);
@@ -492,8 +477,7 @@ try {
   await page.locator('#beheer').waitFor({state:'visible'});
   // Shared text editing, failure preservation, publication and all copy paths.
   assert.equal(await page.locator('#algemeen-editor').isVisible(),false);
-  await page.locator('#algemeen-bewerken').click();
-  await page.locator('.meer-groep summary').click();
+  await page.locator('[data-tab="algemeen-beheer"]').click();
   assert.equal(await page.locator('[data-algemeen="naam"]').inputValue(),'Stichting het Park');
   await page.locator('[data-algemeen="groet"]').fill('Hartelijke groet,');
   await page.locator('[data-algemeen="naam"]').fill('Stichting het Park Rotterdam');
@@ -507,7 +491,7 @@ try {
   await page.locator('#algemeen-opslaan').click();
   await page.waitForFunction(()=>document.querySelector('#algemeen-status').textContent.startsWith('Gepubliceerd.'));
   assert.equal(files['data/instellingen.json'].data.algemeen.groet,'Hartelijke groet,');
-  await copy.goto(base);await copy.locator('[data-copy="1"]').waitFor();
+  await copy.goto(base);await copy.locator('[data-copy="1"]').waitFor({state:'attached'});
   for(const n of [0,1]){
     assert.equal(await copy.locator('#kaart-'+n).isVisible(),false);
     await copy.locator('[data-preview="'+n+'"]').click();
@@ -521,16 +505,16 @@ try {
   assert.match(await copy.locator('#kaart-1').innerText(),/Zoë van het Park/);
   await copy.goto(base+'?persoon='+id);await copy.locator('#kopieer:not([disabled])').waitFor();
   assert.match(await copy.locator('#handtekening').innerText(),/Hartelijke groet,[\s\S]*Zoë van het Park/);
-  await page.reload();await page.locator('#algemeen-bewerken').click();
+  await page.reload();await page.locator('#beheer').waitFor({state:'visible'});await page.locator('[data-tab="algemeen-beheer"]').click();
   assert.equal(await page.locator('[data-algemeen="opening"]').inputValue(),'Het Parkpaviljoen: van harte welkom.');
+  await page.locator('[data-tab="medewerkers-beheer"]').click();
   await page.locator('[data-bewerk="' + id + '"]').click();
   page.once('dialog', dialog => dialog.accept());
   await page.locator('[data-verwijder="' + id + '"]').click();
   await page.waitForFunction(() => document.querySelector('#personenlijst').textContent.includes('nog geen personen'));
   await page.waitForFunction(() => document.querySelector('#persoon-status').textContent.startsWith('Gepubliceerd.'));
-  await copy.goto(base); await copy.locator('[data-copy="0"]').waitFor();
-  assert.equal(await copy.locator('.collega').count(), 0);
-  assert.equal(await copy.locator('#overzicht .panel').count(), 1);
+  await copy.goto(base); await copy.locator('[data-copy="0"]').waitFor({state:'attached'});
+  assert.equal(await copy.locator('.collega').count(), 1, 'only the general signature remains');
   await copy.goto(base + '?persoon=' + id);
   await copy.waitForFunction(() => document.querySelector('#melding').textContent.includes('bestaat niet meer'));
   assert.equal(await copy.locator('#kopieer').isDisabled(), true);

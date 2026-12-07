@@ -3,31 +3,23 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin">
-  <title>E-mailhandtekening · het Park</title><link rel="stylesheet" href="assets/app.css?v=20261207-2">
-  <script type="module" src="js/public.js?v=20261207-1"></script>
+  <title>E-mailhandtekening · het Park</title><link rel="stylesheet" href="assets/app.css?v=20261207-5">
+  <script type="module" src="js/public.js?v=20261207-2"></script>
 </head>
 <body><div class="shell">
-  <header class="topbar"><a class="brand" href="./" aria-label="het Park – handtekeningen"><img src="woordbeeld-groen.png" width="152" height="36" alt="het Park"></a><nav aria-label="Hoofdnavigatie"><a href="admin.html">Beheer</a></nav></header>
+  <header class="topbar"><a class="brand" href="./" aria-label="het Park – handtekeningen"><img src="woordbeeld-groen.png" width="152" height="36" alt="het Park"></a><nav aria-label="Hoofdnavigatie"><a href="admin.html">Aanpassen</a></nav></header>
   <main>
-    <h1 id="titel">Handtekeningen</h1>
-    <ol class="stappen" aria-label="Zo werkt het">
-      <li><strong>Kopieer</strong> je handtekening met de knop achter je naam.</li>
-      <li><strong>Plak</strong> hem in je mailprogramma bij Handtekeningen. <a href="#installeren">Waar vind ik dat?</a></li>
-      <li><strong>Herhaal</strong> dit op elk apparaat waarop je mailt.</li>
-    </ol>
+    <h1 id="titel">Handtekening</h1>
     <div id="melding" class="notice" role="status" hidden></div>
-    <div id="overzicht" class="overzicht" hidden></div>
+    <ul id="overzicht" class="namen" aria-label="Kies je naam" hidden></ul>
     <div id="detail">
-      <section class="panel" aria-label="Voorbeeld van je handtekening">
-        <div class="signature-wrap" id="handtekening" tabindex="0">Even laden…</div>
-        <div class="actions"><button id="kopieer" disabled>Kopieer handtekening</button><button class="secondary small" id="andere-kleur" hidden>Andere logokleur</button></div>
-        <p id="status" class="status" role="status" aria-live="polite"></p>
-        <button class="tekstlink" id="kopieer-html" title="Alleen nodig als je mailprogramma om HTML-code vraagt">Kopieer als code (voor gevorderden)</button>
-      </section>
+      <p class="naamregel" id="naamregel" hidden></p>
+      <div class="vel"><div class="signature-wrap" id="handtekening" tabindex="0">Even laden…</div></div>
+      <div class="actions"><button id="kopieer" disabled>Kopieer</button><button class="tekstlink" id="andere-kleur" hidden>Andere logokleur</button></div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
     </div>
-    <details class="installatie" id="installeren" open>
-      <summary>Hulp bij instellen</summary>
-      <p class="muted">Kies je mailprogramma voor de precieze stappen. Vervang je oude handtekening door de nieuwe.</p>
+    <details class="installatie" id="installeren">
+      <summary>Hulp bij plakken</summary>
       <details><summary>Outlook</summary>
         <p>Open Instellingen → Accounts → Handtekeningen (in sommige versies: E-mail → Opstellen en beantwoorden). Maak of bewerk je handtekening, plak met behoud van opmaak en kies het juiste mailaccount. In klassieke Outlook vind je dit onder Bestand → Opties → E-mail → Handtekeningen.</p>
         <p class="fine">Let op in klassieke Outlook voor Windows: die bewaart geplakte plaatjes standaard als bijlage in de handtekening. Dan blijft het bloei- en agendablok op de dag van plakken staan en zien ontvangers soms losse bijlagen. Gebruik bij voorkeur de nieuwe Outlook of Outlook op het web. <a href="https://www.codetwo.com/kb/prevent-embedding-pictures-in-outlook/" target="_blank" rel="noopener">Uitleg om dit uit te zetten ↗</a></p>
@@ -48,8 +40,9 @@
       </details>
       <details><summary>Wat verandert automatisch, en wat niet?</summary>
         <p>Bloei en agenda worden elke ochtend vernieuwd. Bij de seizoensvariant verandert ook de logokleur. Je mailprogramma moet de online afbeeldingen wel laden en kan een oudere versie bewaren.</p>
-        <p>Naam, functie, telefoonnummer, adreskeuze en de overige tekst zijn een kopie. Na wijzigingen kopieer je de handtekening opnieuw, ook na deze vernieuwde mobiele opmaak. De tekst van je eigen bericht erboven wordt niet door deze tool aangepast.</p>
+        <p>Naam, functie, telefoonnummer, adreskeuze en de overige tekst zijn een kopie. Na wijzigingen kopieer je de handtekening opnieuw. De tekst van je eigen bericht erboven wordt niet door deze tool aangepast.</p>
       </details>
+      <p><button class="tekstlink" id="kopieer-html" title="Alleen nodig als je mailprogramma om HTML-code vraagt">Kopieer als HTML-code</button></p>
     </details>
     <noscript><p>Schakel JavaScript in om je persoonlijke handtekening te laden en kopiëren.</p></noscript>
   </main>

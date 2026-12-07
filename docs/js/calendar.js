@@ -38,7 +38,7 @@ export function bloeikalender(root) {
       const tekst=rij.querySelector('.bloei-planning');
       tekst.textContent=dagen.length===7?'Komende 7 dagen':dagen.join(' · ');
       tekst.hidden=!dagen.length;
-      tekst.setAttribute('aria-label','In de handtekening: '+tekst.textContent);
+      tekst.textContent='In de handtekening: '+tekst.textContent.toLowerCase();
     }
   }
   function renderKeuzes() {
@@ -52,13 +52,15 @@ export function bloeikalender(root) {
       let rij=lijst.querySelector('[data-keuze="'+i+'"]');
       if(!rij){
         rij=document.createElement('div');rij.className='bloei-keuze';rij.dataset.keuze=i;
-        rij.innerHTML='<span class="bloei-info"><span class="bloei-naam"></span> <small class="bloei-periode"></small><small class="bloei-planning" hidden></small></span><span class="bloei-acties"><button type="button" class="secondary small" data-vast="'+i+'"></button><button type="button" class="bloei-overslaan" data-overslaan="'+i+'">Overslaan</button></span>';
+        // The circle pins this plant in the signature; × hides it until next season.
+        rij.innerHTML='<button type="button" class="keus" data-vast="'+i+'"><span class="bol" aria-hidden="true"></span><span class="bloei-info"><span class="t bloei-naam"></span><small class="s bloei-periode"></small><small class="s bloei-planning" hidden></small></span></button><button type="button" class="bloei-overslaan" data-overslaan="'+i+'">×</button>';
         lijst.append(rij);
       }
       rij.querySelector('.bloei-naam').textContent=e.tekst;
       rij.querySelector('.bloei-periode').textContent=label(idx(e.van))+' – '+label(idx(e.tot));
       const knop=rij.querySelector('[data-vast]');
-      knop.textContent=isVast(e)?'Maak los':'Zet vast';knop.setAttribute('aria-pressed',String(isVast(e)));
+      knop.classList.toggle('aan',isVast(e));knop.setAttribute('aria-pressed',String(isVast(e)));
+      knop.setAttribute('aria-label',e.tekst+(isVast(e)?': vastgezet, tik om los te maken':': vastzetten in de handtekening'));
       const overslaan=rij.querySelector('[data-overslaan]');
       overslaan.title='Niet tonen in de handtekening tot volgend seizoen';
       overslaan.setAttribute('aria-label',e.tekst+': overslaan');
