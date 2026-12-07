@@ -43,8 +43,9 @@ export function handtekening(persoon, {basis = SITE, beelden = BEELDEN, versie =
     esc(a.groet)+'<br><br><strong>' + esc(p?.naam || a.naam) + '</strong>' + (p?'<br>'+esc(p.functie)+telefoon:'') + '</p>';
   // Apple Mail freezes declared percentage/table widths when pasting. Plain
   // width-free paragraphs can reflow without making a phone shrink the message.
+  // Font styles on <img> style the alt text when a mail program blocks images.
   const html = gegevens + '<p style="margin:0 0 14px;' + tekststijl + '"><a href="' + esc(a.website_url) + '" style="text-decoration:none">' +
-    '<img src="' + asset('woordbeeld-' + variant + '.png') + '" width="132" height="31" alt="het Park" style="display:block;border:0;width:132px;height:31px"></a></p>' +
+    '<img src="' + asset('woordbeeld-' + variant + '.png') + '" width="132" height="31" alt="het Park" style="display:block;border:0;width:132px;height:31px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#00752e"></a></p>' +
     '<p style="margin:0 0 18px;' + tekststijl + '">' +
     '<a href="' + esc(a.website_url) + '" style="color:#00752e;text-decoration:underline">'+esc(a.website_tekst)+'</a><br>' +
     (toonAdres ? esc(a.adres1)+'<br>'+esc(a.adres2)+'<br><br>' : '') +
@@ -58,7 +59,7 @@ export function handtekening(persoon, {basis = SITE, beelden = BEELDEN, versie =
     // No percentage-width wrapper: Mail can freeze that wrapper when pasting.
     '<a href="' + WEBSITE + '/agenda" style="text-decoration:none">' +
     '<img src="' + asset('handtekening-mail.png') + '" width="420" height="56" alt="Nu in bloei en in de agenda van het Park — bekijk de actuele agenda" ' +
-    'style="display:block;border:0;width:420px;max-width:100%;height:auto"></a>';
+    'style="display:block;border:0;width:420px;max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#00752e"></a>';
   const tekst = [a.groet+'\n\n'+(p ? p.naam + '\n' + p.functie + (p.telefoon ? '\n' + p.telefoon : '') : a.naam),
     'het Park',
     a.website_tekst+'\n' + (toonAdres ? a.adres1+'\n'+a.adres2+'\n\n' : '') +

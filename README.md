@@ -35,7 +35,7 @@ Browsercontroles vervangen geen echte verzendtest in Apple Mail op iPhone.
 en postcode toe onder de website. Na een wijziging moet de handtekening opnieuw worden gekopieerd.
 Bloei en agenda gebruiken bewust de Park-huisstijl: GT Walsheim 13px met
 omlijnde labels. De dynamische afbeelding `handtekening-mail.png`
-heeft een vast canvas van 900 × 120 pixels voor maximaal 420 × 56px weergave. De tekst volgt de
+heeft een vast canvas van 1260 × 168 pixels (precies 3x) voor maximaal 420 × 56px weergave. De tekst volgt de
 eigen pil met één gemeten spatie, zonder gedeelde tabkolom. De zichtbare letters
 staan geometrisch midden in de pil. Bloei en agenda blijven altijd elk op één regel,
 zonder afbreken of inkorten. Lange teksten schalen het hele blok proportioneel kleiner;
@@ -77,7 +77,7 @@ Alle eerdere afbeeldings-URL's blijven ongewijzigd in opbouw voor bestaande mail
 Gebruikers kopiëren de nieuwe handtekening eenmalig opnieuw op ieder apparaat.
 De tool stelt de berichttekst erboven niet in en kan een identieke weergave bij elke
 ontvanger of het verversen van externe afbeeldingscaches niet afdwingen.
-Installatiehulp voor Outlook, Apple Mail op Mac en iPhone staat standaard open op het overzicht.
+Installatiehulp voor Outlook, Apple Mail op Mac en iPhone en Gmail staat standaard open op het overzicht.
 Apple documenteert de iPhone-handtekening als alleen tekst; behouden van geplakte
 afbeeldingen en opmaak moet op het echte apparaat worden gecontroleerd.
 Op Linux zijn voor generatie `fonts-liberation` en `fonts-urw-base35` nodig.

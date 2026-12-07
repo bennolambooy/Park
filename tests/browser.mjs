@@ -219,7 +219,7 @@ try {
   await copy.screenshot({path:'test-results/handtekening-mobiel.png',fullPage:true});
   assert.ok(await copy.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   await copy.locator('#handtekening img').last().evaluate(img => img.decode());
-  assert.equal(await copy.locator('#handtekening img').last().evaluate(img => img.naturalWidth), 900);
+  assert.equal(await copy.locator('#handtekening img').last().evaluate(img => img.naturalWidth), 1260);
   assert.ok(await copy.locator('#handtekening img').last().evaluate(img => Math.abs(img.getBoundingClientRect().width / img.getBoundingClientRect().height - img.naturalWidth / img.naturalHeight) < 0.02), 'banner keeps its proportions at any content height');
   assert.ok(await copy.locator('#handtekening').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'signature itself does not scroll sideways');
   const pavilion = copy.locator('#handtekening p').nth(2);
