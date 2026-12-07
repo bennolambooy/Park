@@ -1,6 +1,6 @@
 import {leesBestand, schrijfBestand} from './github.js?v=20260917-11';
 import {esc} from './shared.js?v=20260917-11';
-import {keuzeOpDag, bloeiTekst, bloeiEinde} from './bloom.js?v=20260917-11';
+import {keuzeOpDag, bloeiTekst, bloeiEinde} from './bloom.js?v=20261207-1';
 
 const PAD = 'data/bloeikalender.json';
 const MAANDEN = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
@@ -21,7 +21,7 @@ export function bloeikalender(root) {
   const status = tekst => { $('bloei-status').textContent=tekst; };
   function gewijzigd() {
     dirty=true;
-    $('bloei-opslaan').disabled=false;
+    $('bloei-opslaan').disabled=false;$('bloei-opslaan').hidden=false;
     status('Nog niet opgeslagen.');
     renderWeek();
   }
@@ -52,7 +52,7 @@ export function bloeikalender(root) {
       let rij=lijst.querySelector('[data-keuze="'+i+'"]');
       if(!rij){
         rij=document.createElement('div');rij.className='bloei-keuze';rij.dataset.keuze=i;
-        rij.innerHTML='<span class="bloei-info"><span class="bloei-naam"></span> <small class="bloei-periode"></small><small class="bloei-planning" hidden></small></span><span class="bloei-acties"><button type="button" class="secondary small" data-vast="'+i+'"></button><button type="button" class="bloei-overslaan" data-overslaan="'+i+'">×</button></span>';
+        rij.innerHTML='<span class="bloei-info"><span class="bloei-naam"></span> <small class="bloei-periode"></small><small class="bloei-planning" hidden></small></span><span class="bloei-acties"><button type="button" class="secondary small" data-vast="'+i+'"></button><button type="button" class="bloei-overslaan" data-overslaan="'+i+'">Overslaan</button></span>';
         lijst.append(rij);
       }
       rij.querySelector('.bloei-naam').textContent=e.tekst;
@@ -60,8 +60,8 @@ export function bloeikalender(root) {
       const knop=rij.querySelector('[data-vast]');
       knop.textContent=isVast(e)?'Maak los':'Zet vast';knop.setAttribute('aria-pressed',String(isVast(e)));
       const overslaan=rij.querySelector('[data-overslaan]');
-      overslaan.title='Dit bloeiseizoen overslaan';
-      overslaan.setAttribute('aria-label',e.tekst+': '+overslaan.title.toLowerCase());
+      overslaan.title='Niet tonen in de handtekening tot volgend seizoen';
+      overslaan.setAttribute('aria-label',e.tekst+': overslaan');
     }
     if(!nuBloei.length)lijst.innerHTML='<p class="muted">Geen bloei in deze periode. Andere periodes staan in het jaaroverzicht.</p>';
     const verborgen=data.entries.map((e,i)=>({e,i})).filter(({e})=>overgeslagen(e));
@@ -90,10 +90,10 @@ export function bloeikalender(root) {
       }).join('')+'</div></div>';
     if(!behoudEditor)$('bloei-bewerken').innerHTML=edit===null?'':editor(data.entries[edit],edit);
     renderKeuzes();
-    $('bloei-opslaan').disabled=!dirty||bezig;
+    $('bloei-opslaan').disabled=!dirty||bezig;$('bloei-opslaan').hidden=!dirty;
   }
   function reset() {
-    data=null;sha=null;dirty=false;nieuwDirty=false;edit=null;
+    data=null;sha=null;dirty=false;nieuwDirty=false;edit=null;$('bloei-opslaan').hidden=true;
     $('bloei-velden').hidden=true;
     $('bloei-nieuw').reset();$('bloei-nieuw').hidden=true;
     $('bloei-toevoegen').setAttribute('aria-expanded','false');
@@ -194,7 +194,7 @@ export function bloeikalender(root) {
       data=kopie;dirty=false;renderWeek();renderJaar();
       status('Opgeslagen. De handtekening wordt bijgewerkt.');$('bloei-herlaad').hidden=true;
     } catch(e) {status(e.message);$('bloei-herlaad').hidden=false;}
-    finally {bezig=false;$('bloei-velden').disabled=false;$('bloei-opslaan').disabled=!dirty;}
+    finally {bezig=false;$('bloei-velden').disabled=false;$('bloei-opslaan').disabled=!dirty;$('bloei-opslaan').hidden=!dirty;}
   }
   $('bloei-opslaan').addEventListener('click',opslaan);
   $('bloei-herlaad').addEventListener('click',async()=>{

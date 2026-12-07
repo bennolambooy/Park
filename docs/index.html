@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin">
-  <title>E-mailhandtekening · het Park</title><link rel="stylesheet" href="assets/app.css?v=20260917-11">
-  <script type="module" src="js/public.js?v=20261009-1"></script>
+  <title>E-mailhandtekening · het Park</title><link rel="stylesheet" href="assets/app.css?v=20261207-1">
+  <script type="module" src="js/public.js?v=20261207-1"></script>
 </head>
 <body><div class="shell">
   <header class="topbar"><a class="brand" href="./" aria-label="het Park – handtekeningen"><img src="woordbeeld-groen.png" width="152" height="36" alt="het Park"></a><nav aria-label="Hoofdnavigatie"><a href="admin.html">Beheer</a></nav></header>
   <main>
     <h1 id="titel">Handtekeningen</h1>
+    <ol class="stappen" aria-label="Zo werkt het">
+      <li><strong>Kopieer</strong> je handtekening met de knop achter je naam.</li>
+      <li><strong>Plak</strong> hem in je mailprogramma bij Handtekeningen. <a href="#installeren">Waar vind ik dat?</a></li>
+      <li><strong>Herhaal</strong> dit op elk apparaat waarop je mailt.</li>
+    </ol>
     <div id="melding" class="notice" role="status" hidden></div>
     <div id="overzicht" class="overzicht" hidden></div>
     <div id="detail">
@@ -17,12 +22,12 @@
         <div class="signature-wrap" id="handtekening" tabindex="0">Even laden…</div>
         <div class="actions"><button id="kopieer" disabled>Kopieer handtekening</button><button class="secondary small" id="andere-kleur" hidden>Andere logokleur</button></div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
-        <button class="tekstlink" id="kopieer-html">Kopieer HTML</button>
+        <button class="tekstlink" id="kopieer-html" title="Alleen nodig als je mailprogramma om HTML-code vraagt">Kopieer als code (voor gevorderden)</button>
       </section>
     </div>
     <details class="installatie" id="installeren" open>
       <summary>Hulp bij instellen</summary>
-      <p class="muted">Kopieer je handtekening en vervang de oude in je mailinstellingen. Doe dit op elk apparaat waarop je mailt.</p>
+      <p class="muted">Kies je mailprogramma voor de precieze stappen. Vervang je oude handtekening door de nieuwe.</p>
       <details><summary>Outlook</summary>
         <p>Open Instellingen → Accounts → Handtekeningen (in sommige versies: E-mail → Opstellen en beantwoorden). Maak of bewerk je handtekening, plak met behoud van opmaak en kies het juiste mailaccount. In klassieke Outlook vind je dit onder Bestand → Opties → E-mail → Handtekeningen.</p>
         <p class="fine">Outlook op je telefoon heeft eigen instellingen en kan opmaak anders behandelen. Controleer daar apart een nieuw bericht. <a href="https://support.microsoft.com/en-gb/outlook/mail/how-to-add-and-change-an-email-signature-in-outlook" target="_blank" rel="noopener">Handleiding van Microsoft ↗</a></p>
