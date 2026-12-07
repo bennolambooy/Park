@@ -253,3 +253,4 @@ h1{font-size:48px;line-height:52.8px;letter-spacing:0;margin:0 0 40px}
   .tabs{gap:20px}
 }
 .bloei-keuze .keus{flex:1 1 auto;min-width:0}.keus>span:last-child{min-width:0}.keus .t{overflow-wrap:anywhere}
+@media(max-width:600px){.bloei-keuze{flex-wrap:nowrap}}
