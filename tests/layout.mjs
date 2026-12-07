@@ -59,8 +59,8 @@ for (const engine of [chromium, webkit]) {
           assert.equal(style.size, '14px');
           assert.ok(Math.abs(parseFloat(style.line) - 19.6) < 0.1);
           const dimensions = await page.locator('img').last().evaluate(img => ({w:img.width,h:img.height,nw:img.naturalWidth,nh:img.naturalHeight}));
-          assert.equal(dimensions.nw, 900);
-          assert.equal(dimensions.nh, 120);
+          assert.equal(dimensions.nw, 1260);
+          assert.equal(dimensions.nh, 168);
           assert.equal(dimensions.w, Math.min(420,width-20), 'only the image scales to the available message width');
           assert.equal(await page.locator('img').last().getAttribute('height'),'56','explicit fallback height is retained for Mac Mail');
           assert.ok(Math.abs(dimensions.h - dimensions.nh * dimensions.w / dimensions.nw) <= 1, 'height follows current image contents without distortion');
