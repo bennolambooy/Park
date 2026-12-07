@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Bloeikalender van het Park, samengesteld uit de beplantingslijsten en artikelen op hetparkinrotterdam.nl. Periodes: [maand, helft] waarbij helft 1 = dag 1-15, helft 2 = dag 16-eind. 'van' mag na 'tot' liggen, dan loopt de periode over de jaarwisseling. De handtekening wisselt per dag tussen de regels die op dat moment actief zijn (prio 1 = blikvanger komt voorin de rotatie). Een regel met pauze_tot (JJJJ-MM-DD) is uitgebloeid gemeld en doet tot die datum niet mee. Teksten maximaal ~70 tekens, ze komen achter 'Nu in bloei:'.",
+  "_uitleg": "Bloeikalender van het Park, samengesteld uit de beplantingslijsten en artikelen op hetparkinrotterdam.nl. Periodes: [maand, helft] waarbij helft 1 = dag 1-15, helft 2 = dag 16-eind. 'van' mag na 'tot' liggen, dan loopt de periode over de jaarwisseling. De handtekening toont de regel die het laatst in bloei kwam en wisselt dus alleen als er iets nieuws gaat bloeien of het getoonde uitbloeit (bij gelijke start wint prio 1 = blikvanger). Een regel met pauze_tot (JJJJ-MM-DD) is uitgebloeid gemeld en doet tot die datum niet mee. Teksten maximaal ~70 tekens, ze komen achter 'Nu in bloei:'.",
   "entries": [
     {
       "tekst": "Honderdduizenden sneeuwklokjes door het hele Park",

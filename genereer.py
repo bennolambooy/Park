@@ -90,11 +90,13 @@ def kies_bloei(dag):
     pool = actief
     if not pool:
         return "Het Park, in elk seizoen de moeite waard"
-    pool.sort(key=lambda e: (e["prio"], e["tekst"]))
+    # Geen dagelijkse wisseling: toon wat het laatst in bloei kwam. De regel
+    # verandert dus alleen als er iets nieuws gaat bloeien of het getoonde uitbloeit.
+    pool.sort(key=lambda e: ((idx - periode_index(*e["van"])) % 24, e["prio"], e["tekst"]))
     pin = kalender.get("vastgezet") or {}
     vast = next((e for e in pool if pin.get("id") and e.get("id") == pin["id"]
                  and pin.get("tot", "") >= dag.isoformat()), None)
-    keuze = vast or pool[dag.timetuple().tm_yday % len(pool)]
+    keuze = vast or pool[0]
     tekst = keuze["tekst"].strip()
     return ('IJ' + tekst[2:]) if tekst[:2].lower() == 'ij' else tekst[:1].upper() + tekst[1:]
 

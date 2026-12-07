@@ -1,5 +1,3 @@
-import {dagVanJaar} from './shared.js?v=20260917-11';
-
 export function bloeiTekst(tekst) {
   const t=tekst.trim();
   return /^ij/i.test(t) ? 'IJ'+t.slice(2) : t.charAt(0).toLocaleUpperCase('nl-NL')+t.slice(1);
@@ -19,8 +17,10 @@ export function keuzeOpDag(entries, d, vastgezet = null) {
     const van = (e.van[0]-1)*2 + e.van[1]-1, tot = (e.tot[0]-1)*2 + e.tot[1]-1;
     return (van <= tot ? idx >= van && idx <= tot : idx >= van || idx <= tot) && !(e.pauze_tot && e.pauze_tot >= iso) && !(e.overslaan_tot && e.overslaan_tot >= iso);
   });
-  const pool = actief.sort((a,b) => a.prio-b.prio || (a.tekst < b.tekst ? -1 : a.tekst > b.tekst ? 1 : 0));
+  // Geen dagelijkse wisseling: wat het laatst in bloei kwam, gaat voor (zelfde regel als genereer.py).
+  const sinds = e => (idx - ((e.van[0]-1)*2 + e.van[1]-1) + 24) % 24;
+  const pool = actief.sort((a,b) => sinds(a)-sinds(b) || a.prio-b.prio || (a.tekst < b.tekst ? -1 : a.tekst > b.tekst ? 1 : 0));
   const vast = vastgezet?.id && vastgezet.tot >= iso ? pool.find(e => e.id === vastgezet.id) : null;
   if (vast) return vast;
-  return pool.length ? pool[dagVanJaar(d) % pool.length] : null;
+  return pool[0] || null;
 }

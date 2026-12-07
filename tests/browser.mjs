@@ -109,7 +109,7 @@ try {
   await page.locator('#agenda-meer').click();
   assert.equal(await page.locator('#agenda .agenda-item').count(), 5);
   assert.equal(await page.locator('#bloeiagenda').count(), 0);
-  assert.ok((await page.locator('#bloei-keuzes .bloei-planning').allTextContents()).join(' ').includes('Vandaag'));
+  assert.match((await page.locator('#bloei-keuzes .bloei-planning').allTextContents()).join(' '), /Vandaag|Komende 7 dagen/);
   assert.equal(await page.locator('#wachtwoord').inputValue(), '');
   assert.equal(await page.evaluate(() => localStorage.getItem('parksleutel')), null);
   assert.equal(await page.locator('#persoon-editor').isVisible(),false);

@@ -52,8 +52,9 @@ Medewerkers staan ook in één beheerkaart, met naam, functie en telefoonnummer.
 Toevoegen en bewerken openen een formulier binnen die kaart. Nieuwe bloeiregels
 hebben dezelfde Van/Tot-keuze als bestaande regels; bloeiteksten beginnen automatisch
 met een hoofdletter. Kalenderinvoer blijft bij opslagfouten behouden.
-Actieve bloei wisselt dagelijks (prioriteit bepaalt alleen de sorteervolgorde).
-Met ‘Zet vast’ kies je één bloei; ‘Maak los’ hervat de dagelijkse wisseling.
+De handtekening toont wat het laatst in bloei kwam en wisselt alleen als er iets nieuws
+gaat bloeien of het getoonde uitbloeit (bij gelijke start wint de hoogste prioriteit).
+Met ‘Zet vast’ kies je één bloei; ‘Maak los’ laat de kalender weer kiezen.
 Een pin krijgt een stabiel ID en een einddatum voor deze bloeiperiode, zodat hij
 volgend jaar niet opnieuw actief wordt. Pauzeren of verwijderen heft de pin ook op.
 Vastzetten en losmaken slaan direct op; bewerkingen eerst apart opslaan.

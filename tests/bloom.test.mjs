@@ -16,11 +16,15 @@ test('bloom choice respects half-month boundaries, winter periods and pauses', (
   assert.equal(keuzeOpDag([{...a,pauze_tot:'2026-01-15'}], new Date(2026,0,15)), null);
   assert.equal(keuzeOpDag([{...a,pauze_tot:'2026-01-15'}], new Date(2026,0,16)).tekst, 'Winter');
 });
-test('all enabled bloom entries participate in stable daily rotation', () => {
-  const entries = ['A','B','C'].map((tekst,i) => ({tekst,van:[1,1],tot:[12,2],prio:i+1}));
-  assert.equal(keuzeOpDag(entries, new Date(2026,0,1)).tekst, 'B');
-  assert.equal(keuzeOpDag(entries, new Date(2026,0,2)).tekst, 'C');
-  assert.equal(keuzeOpDag([entries[2]], new Date(2026,0,2)).tekst, 'C');
+test('bloom stays the same every day and only changes when something new starts blooming', () => {
+  const oud = {tekst:'Oud', van:[1,1], tot:[12,2], prio:1};
+  const nieuw = {tekst:'Nieuw', van:[3,1], tot:[4,2], prio:3};
+  for (let day=1; day<=28; day++) assert.equal(keuzeOpDag([oud,nieuw], new Date(2026,1,day)).tekst, 'Oud');
+  assert.equal(keuzeOpDag([oud,nieuw], new Date(2026,2,1)).tekst, 'Nieuw');
+  assert.equal(keuzeOpDag([oud,nieuw], new Date(2026,3,30)).tekst, 'Nieuw');
+  assert.equal(keuzeOpDag([oud,nieuw], new Date(2026,4,1)).tekst, 'Oud');
+  const zelfdeStart = ['C','B','A'].map((tekst,i) => ({tekst,van:[1,1],tot:[12,2],prio:i+1}));
+  assert.equal(keuzeOpDag(zelfdeStart, new Date(2026,5,2)).tekst, 'C', 'same start: best priority');
   assert.equal(keuzeOpDag([], new Date(2026,0,2)), null);
 });
 test('a pin overrides rotation, expires permanently and respects pauses and periods',()=>{
