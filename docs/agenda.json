@@ -1,5 +1,5 @@
 {
-  "bijgewerkt": "2026-12-06",
+  "bijgewerkt": "2026-12-07",
   "logostijl": "groen",
   "toon_adres": true,
   "algemeen": {
@@ -46,24 +46,6 @@
       "eind": "2027-03-20",
       "tijd": null,
       "tekst": "Winteratelier · 27 november 2026 t/m 20 maart 2027"
-    },
-    {
-      "id": "https://hetparkinrotterdam.nl/agenda/imme-en-julia-adriana",
-      "url": "https://hetparkinrotterdam.nl/agenda/imme-en-julia-adriana",
-      "titel": "Imme & Julia Adriana",
-      "start": "2026-12-06",
-      "eind": "2026-12-06",
-      "tijd": "11:30",
-      "tekst": "Imme & Julia Adriana · zo 6 december, 11:30 uur"
-    },
-    {
-      "id": "https://hetparkinrotterdam.nl/agenda/pak-de-draad-op-6",
-      "url": "https://hetparkinrotterdam.nl/agenda/pak-de-draad-op-6",
-      "titel": "Pak de draad op",
-      "start": "2026-12-06",
-      "eind": "2026-12-06",
-      "tijd": "13:00",
-      "tekst": "Pak de draad op · zo 6 december, 13:00 uur"
     },
     {
       "id": "https://hetparkinrotterdam.nl/agenda/vaste-prik-dec-9",
@@ -183,5 +165,5 @@
       "tekst": "Winterwandeling met Ferrie Weeda · zo 17 januari, 13:30 uur"
     }
   ],
-  "versie": "171975c4acd66755"
+  "versie": "7029578b17bd2885"
 }
