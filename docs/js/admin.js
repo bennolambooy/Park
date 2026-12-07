@@ -154,7 +154,7 @@ function renderAgenda() {
     const nu = pinned || (!vast && agenda.gekozen_id === ev.id);
     return '<div class="agenda-item rij'+(nu?' nu':'')+'"><div class="rij-tekst"><span class="naam">' + esc(ev.titel) + '</span><span class="sub">' +
       esc(ev.tekst.slice(ev.titel.length + 3)) + (nu ? '<span class="nu-label">In de handtekening</span>' : '') + '</span>' +
-      '</div><div class="bloei-acties"><button class="tekstlink" data-pin="' + esc(pinned ? '' : ev.id) + '" aria-pressed="'+pinned+'"' +
+      '</div><div class="bloei-acties"><button class="secondary small" data-pin="' + esc(pinned ? '' : ev.id) + '" aria-pressed="'+pinned+'"' +
       (instellingenBezig ? ' disabled' : '') + '>' + (pinned ? 'Losmaken' : 'Vastzetten') + '</button><button class="tekstlink" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'" title="Niet tonen in de handtekening" aria-label="'+esc(ev.titel+': overslaan')+'"'+(instellingenBezig?' disabled':'')+'>Overslaan</button></div></div>';
   }).join('') || '<p class="empty">Er zijn momenteel geen evenementen beschikbaar.</p>';
   if (vast && !events.some(ev => ev.id === vast)) {

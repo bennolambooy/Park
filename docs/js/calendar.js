@@ -52,7 +52,7 @@ export function bloeikalender(root) {
       let rij=lijst.querySelector('[data-keuze="'+i+'"]');
       if(!rij){
         rij=document.createElement('div');rij.className='bloei-keuze rij';rij.dataset.keuze=i;
-        rij.innerHTML='<span class="bloei-info"><span class="bloei-naam naam"></span><small class="bloei-periode sub"></small><small class="bloei-planning" hidden></small></span><span class="bloei-acties"><button type="button" class="tekstlink" data-vast="'+i+'"></button><button type="button" class="tekstlink bloei-overslaan" data-overslaan="'+i+'">Overslaan</button></span>';
+        rij.innerHTML='<span class="bloei-info"><span class="bloei-naam naam"></span><small class="bloei-periode sub"></small><small class="bloei-planning" hidden></small></span><span class="bloei-acties"><button type="button" class="secondary small" data-vast="'+i+'"></button><button type="button" class="tekstlink bloei-overslaan" data-overslaan="'+i+'">Overslaan</button></span>';
         lijst.append(rij);
       }
       rij.querySelector('.bloei-naam').textContent=e.tekst;
