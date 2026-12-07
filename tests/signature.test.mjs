@@ -123,3 +123,10 @@ test('with a Park image script, every image goes through it with a fixed whiteli
   assert.match(html, /src="https:\/\/handtekening.example.nl\/afbeelding.php\?b=woordbeeld-seizoen"/);
   assert.ok(!html.includes('github.io'));
 });
+test('the bloom and agenda image can be switched off', () => {
+  assert.match(handtekening(p).html, /handtekening-mail\.png/);
+  const zonder = handtekening(p, {toonBlok:false});
+  assert.ok(!zonder.html.includes('handtekening-mail.png'));
+  assert.ok(!zonder.tekst.includes('Nu in bloei'));
+  assert.match(zonder.html, /Volg onze/);
+});

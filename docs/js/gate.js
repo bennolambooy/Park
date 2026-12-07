@@ -8,7 +8,7 @@ export async function toegang({beheer = false} = {}) {
     const gate = document.createElement('div');
     gate.className = 'toegang';
     gate.innerHTML = '<section class="panel login"><img src="woordbeeld-groen.png" width="144" alt="het Park">' +
-      '<h1 style="font-size:30px;margin-top:24px">' + (beheer ? 'Beheer' : 'Handtekeningen') + '</h1>' +
+      '<h1>' + (beheer ? 'Beheer' : 'Handtekeningen') + '</h1>' +
       '<form><input type="text" name="username" autocomplete="username" value="het Park" readonly hidden>' +
       '<label class="field">Wachtwoord<input type="password" required autocomplete="current-password"></label>' +
       '<button>' + (beheer ? 'Inloggen' : 'Open handtekeningen') + '</button></form><p class="status" role="status"></p></section>';
@@ -30,7 +30,7 @@ export async function toegang({beheer = false} = {}) {
   if (nav) {
     const button = document.createElement('button');
     button.id = 'uitloggen';
-    button.className = 'secondary small'; button.textContent = 'Log uit';
+    button.className = 'tekstlink'; button.textContent = 'Log uit';
     button.addEventListener('click', () => {
       if (!window.dispatchEvent(new Event('park-uitloggen', {cancelable:true}))) return;
       sessionStorage.removeItem('park-toegang'); uitloggen(); location.reload();

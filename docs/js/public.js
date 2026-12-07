@@ -1,104 +1,88 @@
-import {handtekening, kiesLogovariant} from './signature.js?v=20261009-1';
+import {handtekening, kiesLogovariant} from './signature.js?v=20261208-1';
 import {leesPubliek, kopieer, kopieerHtmlTekst, esc} from './shared.js?v=20260917-11';
-import {toegang} from './gate.js?v=20261207-1';
+import {toegang} from './gate.js?v=20261208-1';
 import {algemeneTekst} from './general.js?v=20260917-11';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-let persoon = null, agenda = null, logo = kiesLogovariant(), klaar = false;
-let allePersonen = [], kaarten = [];
+const smal = matchMedia('(max-width: 900px)');
+let agenda = null, logo = kiesLogovariant(), klaar = false;
+let items = [], gekozen = null;
 const basis = new URL('./', location.href).href;
-const maakHandtekening=(p,opties={})=>handtekening(p,{basis,algemeen:agenda?.algemeen,toonAdres:agenda?.toon_adres===true,logovariant:logo,...opties});
+const maakHandtekening=(p,opties={})=>handtekening(p,{basis,algemeen:agenda?.algemeen,toonAdres:agenda?.toon_adres===true,toonBlok:agenda?.toon_blok!==false,logovariant:logo,...opties});
+const VOORBEELD = {id:'voorbeeld-profiel', naam:'Robin van het Park', functie:'Medewerker · Stichting het Park', telefoon:'010 123 45 67'};
 
 function teken() {
+  if (gekozen === null) return;
   const versie = (agenda?.versie || agenda?.bijgewerkt || '') + '-' + new Date().toISOString().slice(0, 10);
-  $('handtekening').innerHTML = maakHandtekening(persoon,{versie}).html;
-  if (agenda?.waarschuwing) {
-    $('melding').hidden = false;
-    $('melding').textContent = agenda.waarschuwing;
-  }
+  $('handtekening').innerHTML = maakHandtekening(items[gekozen].persoon, {versie}).html;
+}
+
+function renderLijst() {
+  $('lijst').innerHTML = items.map((item, n) =>
+    '<li><button type="button" class="naam-rij" data-kies="' + n + '" aria-pressed="' + (n === gekozen) + '" aria-controls="voorbeeld">' +
+    '<span class="naam">' + esc(item.naam) + '</span>' +
+    (item.functie ? '<span class="sub">' + esc(item.functie) + '</span><span class="sub tel">' + esc(item.telefoon || '') + '</span>' : '') + '</button></li>').join('');
+  plaatsVoorbeeld();
+}
+
+// One preview: in the right column on a computer, under the chosen name on a phone.
+function plaatsVoorbeeld() {
+  const vb = $('voorbeeld');
+  vb.hidden = gekozen === null;
+  const rij = $('lijst').querySelector('[data-kies="' + gekozen + '"]')?.closest('li');
+  if (smal.matches && rij) rij.append(vb);
+  else if (vb.parentElement !== document.querySelector('.werkvlak')) document.querySelector('.werkvlak').append(vb);
+}
+smal.addEventListener('change', plaatsVoorbeeld);
+
+function kies(n, {scroll = false} = {}) {
+  // On a phone a second tap closes the open signature again.
+  gekozen = smal.matches && gekozen === n ? null : n;
+  for (const b of $('lijst').querySelectorAll('[data-kies]')) b.setAttribute('aria-pressed', String(Number(b.dataset.kies) === gekozen));
+  $('status').textContent = '';
+  teken(); plaatsVoorbeeld();
+  if (scroll && gekozen !== null) $('lijst').querySelector('[data-kies="' + gekozen + '"]').scrollIntoView({block: 'start'});
 }
 
 async function start() {
   try {
     agenda = await leesPubliek('agenda.json');
-    allePersonen = (await leesPubliek('personen.json')).personen;
+    const personen = (await leesPubliek('personen.json')).personen;
+    const algemeen = algemeneTekst(agenda?.algemeen);
+    items = [{persoon: null, naam: algemeen.naam}, ...personen.map(p => ({persoon: p, naam: p.naam, functie: p.functie, telefoon: p.telefoon}))];
+    logo = kiesLogovariant(agenda.logostijl);
+    let start = smal.matches ? null : 0;
     const id = params.get('persoon');
     if (id) {
-      persoon = allePersonen.find(p => p.id === id);
-      if (!persoon) throw new Error('Deze persoonlijke link bestaat niet meer. Vraag de beheerder om je nieuwe link.');
-      $('titel').textContent = persoon.naam;
+      start = items.findIndex(item => item.persoon?.id === id);
+      if (start < 0) { start = smal.matches ? null : 0; melding('Deze persoonlijke link bestaat niet meer. Kies je naam in de lijst.'); }
     } else if (params.has('voorbeeld')) {
-      persoon = {id: 'voorbeeld-profiel', naam: 'Robin van het Park', functie: 'Medewerker · Stichting het Park',
-        telefoon: '010 123 45 67'};
-      $('melding').hidden = false;
-      $('melding').textContent = 'Voorbeeld met fictieve gegevens.';
-    } else {
-      $('titel').textContent = 'Handtekeningen';
+      items.unshift({persoon: VOORBEELD, naam: VOORBEELD.naam, functie: VOORBEELD.functie});
+      start = 0;
     }
-    logo = kiesLogovariant(agenda.logostijl);
-    teken();
+    if (agenda?.waarschuwing) melding(agenda.waarschuwing);
+    gekozen = start;
+    renderLijst(); teken();
     $('kopieer').disabled = false;
     $('andere-kleur').hidden = (agenda.logostijl ?? 'random') !== 'random';
     klaar = true;
-    renderOverzicht();
+    if (id && start !== null) $('lijst').querySelector('[data-kies="' + start + '"]').scrollIntoView({block: 'center'});
   } catch (error) {
-    $('melding').hidden = false;
-    $('melding').textContent = error.message;
+    melding(error.message);
     $('kopieer').disabled = true;
     $('handtekening').textContent = 'Geen handtekening beschikbaar.';
   }
 }
+function melding(tekst) { $('melding').hidden = !tekst; $('melding').textContent = tekst; }
 
-function renderOverzicht() {
-  const overzicht = $('overzicht');
-  overzicht.hidden = Boolean(params.get('persoon') || params.has('voorbeeld'));
-  $('detail').hidden = !overzicht.hidden;
-  if (overzicht.hidden) return;
-  // One choice per person, following the global style. Copy keeps this choice.
-  kaarten = [null, ...allePersonen].map(p => ({persoon:p, variant:logo}));
-  const preview=(p,n)=>'<div class="kaart-voorbeeld" id="voorbeeld-'+n+'" hidden><div class="signature-wrap" id="kaart-'+n+'" tabindex="0">'+maakHandtekening(p,{versie:agenda?.versie || ''}).html+'</div><button class="tekstlink" data-html="'+n+'" title="Alleen nodig als je mailprogramma om HTML-code vraagt">Kopieer als code (voor gevorderden)</button></div>';
-  const naamKnop=(naam,n)=>'<button type="button" class="naam-voorbeeld" data-preview="'+n+'" aria-expanded="false" aria-controls="voorbeeld-'+n+'" aria-label="Bekijk handtekening van '+esc(naam)+'"><span class="pijl" aria-hidden="true">▸</span>'+esc(naam)+'</button>';
-  const kopieerKnop=(naam,n)=>'<button class="secondary small" data-copy="'+n+'" aria-label="Kopieer handtekening van '+esc(naam)+'">Kopieer</button>';
-  const algemeenNaam=algemeneTekst(agenda?.algemeen).naam;
-  overzicht.innerHTML = '<section class="panel"><h2>Algemeen</h2>' +
-    '<div class="algemeen-rij">'+naamKnop(algemeenNaam,0)+kopieerKnop(algemeenNaam,0)+'</div>'+preview(null,0)+
-    '<p class="status" id="kaart-status-0" role="status"></p>' +
-    '</section>' +
-    (allePersonen.length ? '<section class="panel medewerkers"><h2>Medewerkers</h2><div class="medewerker-kop" aria-hidden="true"><span>Naam</span><span>Functie</span><span>Telefoon</span><span></span></div><ul class="medewerker-lijst" aria-label="Medewerkers">' + allePersonen.map((p, i) => {
-      const n = i+1;
-      return '<li class="collega"><div class="medewerker-rij">'+naamKnop(p.naam,n)+'<span>'+esc(p.functie)+'</span><span>'+esc(p.telefoon || '—')+'</span>' +
-        kopieerKnop(p.naam,n)+'</div>'+preview(p,n)+
-        '<p class="status" id="kaart-status-' + n + '" role="status"></p></li>';
-    }).join('') + '</ul></section>' : '');
-}
-$('overzicht').addEventListener('click', async event => {
-  const button = event.target.closest('[data-copy],[data-html],[data-preview]');
-  if (!button) return;
-  if(button.hasAttribute('data-preview')){
-    const preview=$('voorbeeld-'+button.dataset.preview);
-    preview.hidden=!preview.hidden;button.setAttribute('aria-expanded',String(!preview.hidden));return;
-  }
-  const i = Number(button.dataset.copy ?? button.dataset.html);
-  const kaart = kaarten[i];
-  const sig = maakHandtekening(kaart.persoon, {logovariant:kaart.variant});
-  if (button.hasAttribute('data-html')) {
-    $('kaart-status-' + i).textContent = await kopieerHtmlTekst(sig.html);
-  } else {
-    const preview = $('kaart-' + i);
-    const container=$('voorbeeld-'+i), wasHidden=container.hidden;
-    preview.innerHTML = sig.html;
-    // Selection-based copy must have a rendered element, including older Safari.
-    container.hidden = false;
-    const status = await kopieer(sig.html, sig.tekst, preview);
-    if (status.startsWith('Gekopieerd.')) container.hidden = wasHidden;
-    $('overzicht').querySelector('[data-preview="'+i+'"]').setAttribute('aria-expanded',String(!container.hidden));
-    $('kaart-status-' + i).textContent = status;
-    bevestig(button, status);
-  }
+$('lijst').addEventListener('click', event => {
+  const knop = event.target.closest('[data-kies]');
+  if (knop) kies(Number(knop.dataset.kies), {scroll: smal.matches});
 });
 // The button itself confirms the copy, so nobody has to look for the status line.
 function bevestig(knop, status) {
+  $('status').textContent = status;
   if (!status.startsWith('Gekopieerd.')) return;
   knop.dataset.label ??= knop.textContent;
   knop.textContent = '✓ Gekopieerd';
@@ -107,19 +91,15 @@ function bevestig(knop, status) {
   knop.timer = setTimeout(() => { knop.textContent = knop.dataset.label; knop.classList.remove('gekopieerd'); }, 4000);
 }
 $('kopieer-html').addEventListener('click', async () => {
-  if (!klaar) return;
-  $('status').textContent = await kopieerHtmlTekst(maakHandtekening(persoon).html);
+  if (!klaar || gekozen === null) return;
+  $('status').textContent = await kopieerHtmlTekst(maakHandtekening(items[gekozen].persoon).html);
 });
-
 $('kopieer').addEventListener('click', async () => {
-  if (!klaar) return;
-  // Copy exactly the visible choice, including an explicitly selected colour.
-  const signature = maakHandtekening(persoon);
-  // Manual selection fallback also needs stable URLs, not preview cache-busters.
+  if (!klaar || gekozen === null) return;
+  // Copy exactly the visible choice, without preview cache-busters.
+  const signature = maakHandtekening(items[gekozen].persoon);
   $('handtekening').innerHTML = signature.html;
-  const status = await kopieer(signature.html, signature.tekst, $('handtekening'));
-  $('status').textContent = status;
-  bevestig($('kopieer'), status);
+  bevestig($('kopieer'), await kopieer(signature.html, signature.tekst, $('handtekening')));
 });
 $('andere-kleur').addEventListener('click', () => {
   logo = logo === 'groen' ? 'seizoen' : 'groen';
@@ -132,7 +112,8 @@ setInterval(async () => {
     if (volgende.versie !== agenda?.versie || volgende.bijgewerkt !== agenda?.bijgewerkt) {
       agenda = volgende; logo = kiesLogovariant(agenda.logostijl);
       $('andere-kleur').hidden = (agenda.logostijl ?? 'random') !== 'random';
-      teken(); renderOverzicht();
+      items[params.has('voorbeeld') ? 1 : 0].naam = algemeneTekst(agenda?.algemeen).naam;
+      renderLijst(); teken();
     }
   } catch {}
 }, 60000);

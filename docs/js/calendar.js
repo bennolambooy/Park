@@ -36,9 +36,9 @@ export function bloeikalender(root) {
     for(const rij of $('bloei-keuzes').querySelectorAll('[data-keuze]')){
       const dagen=planning.get(data.entries[Number(rij.dataset.keuze)]) || [];
       const tekst=rij.querySelector('.bloei-planning');
-      tekst.textContent=dagen.length===7?'Komende 7 dagen':dagen.join(' · ');
+      tekst.textContent=dagen.length===7?'In de handtekening':'In de handtekening: '+dagen.join(' · ').toLowerCase();
       tekst.hidden=!dagen.length;
-      tekst.setAttribute('aria-label','In de handtekening: '+tekst.textContent);
+
     }
   }
   function renderKeuzes() {
@@ -51,44 +51,49 @@ export function bloeikalender(root) {
     for(const {e,i} of nuBloei){
       let rij=lijst.querySelector('[data-keuze="'+i+'"]');
       if(!rij){
-        rij=document.createElement('div');rij.className='bloei-keuze';rij.dataset.keuze=i;
-        rij.innerHTML='<span class="bloei-info"><span class="bloei-naam"></span> <small class="bloei-periode"></small><small class="bloei-planning" hidden></small></span><span class="bloei-acties"><button type="button" class="secondary small" data-vast="'+i+'"></button><button type="button" class="bloei-overslaan" data-overslaan="'+i+'">Overslaan</button></span>';
+        rij=document.createElement('div');rij.className='bloei-keuze rij';rij.dataset.keuze=i;
+        rij.innerHTML='<span class="bloei-info"><span class="bloei-naam naam"></span><small class="bloei-periode sub"></small><small class="bloei-planning" hidden></small></span><span class="bloei-acties"><button type="button" class="secondary small" data-vast="'+i+'"></button><button type="button" class="tekstlink bloei-overslaan" data-overslaan="'+i+'">Overslaan</button></span>';
         lijst.append(rij);
       }
       rij.querySelector('.bloei-naam').textContent=e.tekst;
       rij.querySelector('.bloei-periode').textContent=label(idx(e.van))+' – '+label(idx(e.tot));
       const knop=rij.querySelector('[data-vast]');
-      knop.textContent=isVast(e)?'Maak los':'Zet vast';knop.setAttribute('aria-pressed',String(isVast(e)));
+      knop.textContent=isVast(e)?'Losmaken':'Vastzetten';knop.setAttribute('aria-pressed',String(isVast(e)));
       const overslaan=rij.querySelector('[data-overslaan]');
       overslaan.title='Niet tonen in de handtekening tot volgend seizoen';
       overslaan.setAttribute('aria-label',e.tekst+': overslaan');
     }
-    if(!nuBloei.length)lijst.innerHTML='<p class="muted">Geen bloei in deze periode. Andere periodes staan in het jaaroverzicht.</p>';
+    if(!nuBloei.length)lijst.innerHTML='<p class="zacht">Nu bloeit er niets uit de lijst.</p>';
     const verborgen=data.entries.map((e,i)=>({e,i})).filter(({e})=>overgeslagen(e));
     $('bloei-verborgen').hidden=!verborgen.length;
-    $('bloei-herstel').innerHTML=verborgen.map(({e,i})=>'<div class="bloei-keuze"><span>'+esc(e.tekst)+' <small class="bloei-periode">'+esc(label(idx(e.van))+' – '+label(idx(e.tot)))+'</small></span><button type="button" class="tekstlink" data-overslaan="'+i+'">Terugzetten</button></div>').join('');
+    $('bloei-herstel').innerHTML=verborgen.map(({e,i})=>'<div class="bloei-keuze rij"><span>'+esc(e.tekst)+' <small class="bloei-periode sub">'+esc(label(idx(e.van))+' – '+label(idx(e.tot)))+'</small></span><button type="button" class="tekstlink" data-overslaan="'+i+'">Terugzetten</button></div>').join('');
     renderWeek();
   }
   function editor(e,i) {
     return '<div class="bloei-editor" data-editor="'+i+'">'+
-      '<label class="field bloei-tekst">Tekst<input data-veld="tekst" value="'+esc(e.tekst)+'" maxlength="70" required></label>'+
+      '<label class="field bloei-tekst">Wat bloeit er?<input data-veld="tekst" value="'+esc(e.tekst)+'" maxlength="70" required></label>'+
       '<label class="field">Van<select data-veld="van">'+opties(idx(e.van))+'</select></label>'+
       '<label class="field">Tot<select data-veld="tot">'+opties(idx(e.tot))+'</select></label>'+
       '<div class="actions bloei-tekst">'+
-      '<button class="secondary small" data-actie="'+(gepauzeerd(e)?'hervat':actief(e)?'pauze':'start')+'" data-i="'+i+'">'+(gepauzeerd(e)?'Bloeit weer':actief(e)?'Uitgebloeid':'Bloeit al')+'</button>'+
-      '<button class="danger small" data-actie="verwijder" data-i="'+i+'">Verwijderen</button></div></div>';
+      '<button type="button" class="secondary" data-actie="'+(gepauzeerd(e)?'hervat':actief(e)?'pauze':'start')+'" data-i="'+i+'">'+(gepauzeerd(e)?'Bloeit weer':actief(e)?'Uitgebloeid':'Bloeit al')+'</button>'+
+      '<button type="button" class="tekstlink verwijder-link" data-actie="verwijder" data-i="'+i+'">Verwijderen</button></div></div>';
   }
   function renderJaar(behoudEditor=false) {
     const order=data.entries.map((e,i)=>({e,i})).sort((a,b)=>idx(a.e.van)-idx(b.e.van)||a.e.tekst.localeCompare(b.e.tekst,'nl'));
-    $('bloei-jaar').innerHTML='<div class="kal"><div class="kalbinnen"><div class="kalkop"><span>'+parkDatum().getFullYear()+'</span>'+MAANDEN.map(m=>'<span style="grid-column:span 2" title="'+m+'">'+m.slice(0,3)+'</span>').join('')+'</div>'+
+    const keuze=(i,veld,w)=>'<select data-i="'+i+'" data-rijveld="'+veld+'" aria-label="'+(veld==='van'?'Van':'Tot')+'">'+opties(w)+'</select>';
+    $('bloei-jaar').innerHTML='<div class="kal"><div class="kalbinnen"><div class="kalkop"><span>'+parkDatum().getFullYear()+'</span><span>Van</span><span>Tot</span>'+MAANDEN.map(m=>'<span style="grid-column:span 2" title="'+m+'">'+m.slice(0,3)+'</span>').join('')+'</div>'+
       order.map(({e,i})=>{
         const v=idx(e.van),t=idx(e.tot), stukken=v<=t?[[v,t]]:[[v,23],[0,t]];
-        return '<button type="button" class="kalrij" data-edit="'+i+'" aria-expanded="'+(edit===i)+'" aria-label="'+esc(e.tekst+', '+label(v)+' tot '+label(t)+(gepauzeerd(e)?', uitgebloeid':''))+'">'+
-          '<span class="kallabel'+(actief(e)&&!gepauzeerd(e)&&!overgeslagen(e)?' inpool':'')+'">'+esc(e.tekst)+'</span>'+
-          '<span class="nucol" style="grid-column:'+(nu()+2)+'" aria-hidden="true"></span>'+
-          stukken.map(([a,b])=>'<span class="bloeibalk'+(gepauzeerd(e)?' gepauzeerd':'')+'" style="grid-column:'+(a+2)+' / '+(b+3)+'" aria-hidden="true"></span>').join('')+'</button>';
+        return '<div class="kalrij'+(edit===i?' open':'')+'">'+
+          '<button type="button" class="kallabel'+(actief(e)&&!gepauzeerd(e)&&!overgeslagen(e)?' inpool':'')+'" data-edit="'+i+'" aria-expanded="'+(edit===i)+'" title="Tekst aanpassen, uitgebloeid melden of verwijderen">'+esc(e.tekst)+'</button>'+
+          '<span class="kalkeuze">'+keuze(i,'van',v)+'</span><span class="kalkeuze">'+keuze(i,'tot',t)+'</span>'+
+          '<span class="nucol" style="grid-column:'+(nu()+4)+'" aria-hidden="true"></span>'+
+          stukken.map(([a,b])=>'<span class="bloeibalk'+(gepauzeerd(e)?' gepauzeerd':'')+'" style="grid-column:'+(a+4)+' / '+(b+5)+'" aria-hidden="true"></span>').join('')+'</div>';
       }).join('')+'</div></div>';
     if(!behoudEditor)$('bloei-bewerken').innerHTML=edit===null?'':editor(data.entries[edit],edit);
+    // Start the year view at what blooms now, not in January.
+    const kal=$('bloei-jaar').querySelector('.kal'),eerste=kal.querySelector('.inpool')?.closest('.kalrij');
+    if(eerste&&!behoudEditor&&edit===null)kal.scrollTop=eerste.offsetTop-kal.querySelector('.kalkop').offsetHeight;
     renderKeuzes();
     $('bloei-opslaan').disabled=!dirty||bezig;$('bloei-opslaan').hidden=!dirty;
   }
@@ -113,6 +118,12 @@ export function bloeikalender(root) {
       renderWeek();renderJaar();status('');$('bloei-herlaad').hidden=true;
     } catch(e) { status(e.message);$('bloei-herlaad').hidden=false; }
   }
+  $('bloei-jaar').addEventListener('change',event=>{
+    const veld=event.target.dataset.rijveld;if(!veld||bezig)return;
+    data.entries[Number(event.target.dataset.i)][veld]=periode(Number(event.target.value));
+    gewijzigd();renderJaar(true);
+    if(edit!==null)$('bloei-bewerken').innerHTML=editor(data.entries[edit],edit);
+  });
   $('bloei-jaar').addEventListener('click',event=>{
     const b=event.target.closest('[data-edit]');if(!b||bezig)return;
     const i=Number(b.dataset.edit);edit=edit===i?null:i;renderJaar();
