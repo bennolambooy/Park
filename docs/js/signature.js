@@ -1,4 +1,4 @@
-import {SITE, WEBSITE} from './config.js?v=20260917-11';
+import {SITE, WEBSITE, BEELDEN} from './config.js?v=20260917-11';
 import {esc} from './shared.js?v=20260917-11';
 import {algemeneTekst} from './general.js?v=20260917-11';
 
@@ -25,12 +25,14 @@ export function kiesLogovariant(stijl = 'random', random = Math.random) {
   return stijl === 'random' ? (random() < 0.5 ? 'groen' : 'seizoen') : stijl;
 }
 
-export function handtekening(persoon, {basis = SITE, versie = '', logovariant, toonAdres = false, algemeen} = {}) {
+export function handtekening(persoon, {basis = SITE, beelden = BEELDEN, versie = '', logovariant, toonAdres = false, algemeen} = {}) {
   const p = persoon ? valideerPersoon(persoon) : null;
   const a = algemeneTekst(algemeen);
   const variant = logovariant ?? kiesLogovariant();
   const asset = name => {
-    const url = new URL(name, basis);
+    // Via het Park-script vragen we mailprogramma's het plaatje niet te onthouden.
+    const url = beelden ? new URL(beelden) : new URL(name, basis);
+    if (beelden) url.searchParams.set('b', name.replace(/\.png$/, ''));
     if (versie) url.searchParams.set('v', versie);
     return esc(url.href);
   };

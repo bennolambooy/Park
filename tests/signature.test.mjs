@@ -116,3 +116,10 @@ test('a stalled save times out without claiming that data was not saved', async 
     await assert.rejects(verzoek('https://example.invalid', {method:'PUT'}, 10), /Herlaad de lijst om te controleren/);
   } finally { globalThis.fetch = previous; }
 });
+test('with a Park image script, every image goes through it with a fixed whitelist name', () => {
+  const beelden = 'https://handtekening.example.nl/afbeelding.php';
+  const {html} = handtekening(p, {logovariant:'seizoen', beelden});
+  assert.match(html, /src="https:\/\/handtekening.example.nl\/afbeelding.php\?b=handtekening-mail"/);
+  assert.match(html, /src="https:\/\/handtekening.example.nl\/afbeelding.php\?b=woordbeeld-seizoen"/);
+  assert.ok(!html.includes('github.io'));
+});
