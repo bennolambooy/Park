@@ -1,8 +1,8 @@
-import {toegang} from './gate.js?v=20261207-1';
+import {toegang} from './gate.js?v=20261208-1';
 import {inloggen, uitloggen, isIngelogd, leesBestand, schrijfBestand} from './github.js?v=20260917-11';
 import {persoonlijkeLink, valideerPersoon, handtekening} from './signature.js?v=20260917-11';
 import {esc, leesPubliek, wachtOpPublicatie} from './shared.js?v=20260917-11';
-import {bloeikalender} from './calendar.js?v=20261207-1';
+import {bloeikalender} from './calendar.js?v=20261208-1';
 import {ALGEMENE_VELDEN, algemeneTekst} from './general.js?v=20260917-11';
 
 await toegang({beheer: true});
@@ -15,9 +15,11 @@ let bewerkId = null, dirty = false, personenBezig = false, instellingenBezig = f
 let personenPublicatie = 0, instellingenPublicatie = 0;
 let agendaUitgeklapt = false;
 let algemeenDirty = false;
+const smal = matchMedia('(max-width: 900px)');
+let algemeenNaam = 'Stichting het Park', keuze = smal.matches ? null : 'algemeen';
 // Fields grouped by what people recognise in the signature; links rarely change, so they start folded.
 const VELD = Object.fromEntries(ALGEMENE_VELDEN.map(([key,label,,max])=>[key,{label,max}]));
-const LABELS = {groet:'Groet', naam:'Naam bij de algemene handtekening', opening:'Tekst over het Parkpaviljoen',
+const LABELS = {groet:'Groet', naam:'Naam', opening:'Parkpaviljoen',
   adres1:'Straat en huisnummer', adres2:'Postcode en plaats', website_tekst:'Website zoals je hem ziet', website_url:'Link naar de website',
   volgen:'Tekst vóór de sociale media', nieuwsbrief_url:'Link naar de nieuwsbrief', facebook_url:'Facebook', instagram_url:'Instagram', linkedin_url:'LinkedIn'};
 const veld=(key,{hint='',breed=false}={})=>'<label class="field'+(breed?' breed':'')+'">'+esc(LABELS[key]||VELD[key].label)+
@@ -25,10 +27,9 @@ const veld=(key,{hint='',breed=false}={})=>'<label class="field'+(breed?' breed'
   (hint?'<small class="hint">'+esc(hint)+'</small>':'')+'</label>';
 $('algemeen-velden').innerHTML=
   veld('groet')+veld('opening',{breed:true})+
-  '<label class="vinkje"><input id="toon-adres" type="checkbox" name="toon_adres"> Adres tonen in de handtekening</label>'+
-  '<details class="groep meer-groep"><summary>Meer instellingen</summary>'+
-    '<p class="fine">Deze gegevens veranderen bijna nooit.</p>'+
-    veld('naam',{breed:true,hint:'Alleen bij Algemeen. Collega’s zien hier hun eigen naam.'})+
+  '<label class="vinkje"><input id="toon-adres" type="checkbox" name="toon_adres"> Adres tonen</label>'+
+  '<details class="groep meer-groep"><summary>Meer</summary>'+
+    veld('naam',{breed:true})+
     '<div class="velden-2">'+veld('adres1')+veld('adres2')+'</div>'+
     '<div class="velden-2">'+veld('website_tekst')+veld('website_url')+'</div>'+veld('volgen',{breed:true})+veld('nieuwsbrief_url',{breed:true})+
     '<div class="velden-3">'+veld('facebook_url')+veld('instagram_url')+veld('linkedin_url')+'</div></details>';
@@ -47,7 +48,7 @@ $('algemeen-form').addEventListener('input',toonVoorbeeld);
 $('algemeen-form').addEventListener('change',toonVoorbeeld);
 function vulAlgemeen(){
   const data=algemeneTekst(instellingen.algemeen);
-  $('algemeen-naam').textContent=data.naam;
+  algemeenNaam=data.naam;renderPersonen();
   if(!algemeenDirty){
     for(const veld of $('algemeen-velden').querySelectorAll('input[data-algemeen]'))veld.value=data[veld.dataset.algemeen];
     $('toon-adres').checked=instellingen.toon_adres===true;
@@ -56,16 +57,28 @@ function vulAlgemeen(){
   }
   toonVoorbeeld();
 }
-$('algemeen-bewerken').addEventListener('click',()=>{
-  if(instellingenBezig)return;
-  const open=$('algemeen-editor').hidden;
-  $('algemeen-editor').hidden=!open;$('algemeen-bewerken').setAttribute('aria-expanded',String(open));
-  if(open)$('algemeen-velden').querySelector('input[data-algemeen]').focus();
-});
-$('algemeen-form').addEventListener('input',()=>{algemeenDirty=true;$('algemeen-status').textContent='Nog niet opgeslagen.';});
+// One editor at a time: on a computer in the right column, on a phone under the chosen name.
+function toonEditor(){
+  $('algemeen-editor').hidden=keuze!=='algemeen';
+  $('persoon-editor').hidden=keuze===null||keuze==='algemeen';
+  $('algemeen-editor').classList.toggle('gewijzigd',algemeenDirty);
+  $('persoon-editor').classList.toggle('gewijzigd',dirty||keuze==='nieuw');
+  for(const b of $('personenlijst').querySelectorAll('[data-kies]'))b.setAttribute('aria-pressed',String(b.dataset.kies===keuze));
+  const vlak=$('editorvlak'), rij=$('personenlijst').querySelector('[data-kies="'+keuze+'"]')?.closest('li');
+  vlak.hidden=keuze===null;
+  if(smal.matches&&rij)rij.append(vlak);
+  else if(smal.matches&&keuze==='nieuw')$('personenlijst').before(vlak);
+  else if(vlak.parentElement!==document.querySelector('#medewerkers-beheer .werkvlak'))document.querySelector('#medewerkers-beheer .werkvlak').append(vlak);
+}
+smal.addEventListener('change',toonEditor);
+function kiesAlgemeen(){
+  if(dirty && !confirm('Je invoer is nog niet opgeslagen. Toch iets anders openen?'))return false;
+  dirty=false;keuze=smal.matches&&keuze==='algemeen'?null:'algemeen';toonEditor();return true;
+}
+$('algemeen-form').addEventListener('input',()=>{algemeenDirty=true;$('algemeen-status').textContent='';toonEditor();});
 $('algemeen-annuleren').addEventListener('click',()=>{
-  if(instellingenBezig || (algemeenDirty&&!confirm('Je invoer leegmaken zonder op te slaan?')))return;
-  algemeenDirty=false;vulAlgemeen();$('algemeen-editor').hidden=true;$('algemeen-bewerken').setAttribute('aria-expanded','false');$('algemeen-status').textContent='';
+  if(instellingenBezig)return;
+  algemeenDirty=false;vulAlgemeen();$('algemeen-status').textContent='';toonEditor();
 });
 $('algemeen-form').addEventListener('submit',async event=>{
   event.preventDefault();if(instellingenBezig)return;
@@ -91,8 +104,13 @@ function resetForm() {
   $('persoon-form').reset();
   $('formulier-titel').textContent = 'Medewerker toevoegen';
   $('persoon-status').textContent = '';
-  $('persoon-editor').hidden=true;
   $('persoon-extra').replaceChildren();
+  persoonVoorbeeld();
+}
+function persoonVoorbeeld(){
+  let p={id:'voorbeeld-profiel',naam:$('naam').value||'Naam',functie:$('functie').value||'Functie',telefoon:$('telefoon').value};
+  try{$('persoon-voorbeeld').innerHTML=handtekening(p,{basis,algemeen:instellingen.algemeen,toonAdres:instellingen.toon_adres===true,logovariant:'groen'}).html;}
+  catch(e){$('persoon-voorbeeld').innerHTML='<p class="fine">'+esc(e.message)+'</p>';}
 }
 function gekozenStijl() {
   return document.querySelector('input[name="logostijl"]:checked')?.value || 'random';
@@ -110,13 +128,13 @@ window.addEventListener('park-uitloggen', event => {
   dirty=false;algemeenDirty=false;kalender.reset();
 });
 function renderPersonen() {
-  $('personenlijst').innerHTML = personen.length ? '<div class="medewerker-kop" aria-hidden="true"><span>Naam</span><span>Functie</span><span>Telefoon</span><span></span></div><ul class="medewerker-lijst">'+personen.map(p =>
-    '<li class="medewerker-rij"><a class="collega-naam" target="_blank" rel="noopener" href="'+esc(persoonlijkeLink(p.id,basis))+'">'+esc(p.naam)+'</a><span>'+esc(p.functie)+'</span><span>'+esc(p.telefoon || '—')+'</span>'+
-    '<button class="small secondary" data-bewerk="'+esc(p.id)+'" aria-label="Bewerk '+esc(p.naam)+'">Bewerken</button></li>'
-  ).join('')+'</ul>' : '<p class="muted">Er zijn nog geen personen.</p>';
-  $('persoon-extra').innerHTML=bewerkId ? '<button type="button" class="tekstlink" data-link="'+esc(bewerkId)+'">Kopieer link</button><button type="button" class="tekstlink verwijder-link" data-verwijder="'+esc(bewerkId)+'">Verwijderen</button>' : '';
-  for (const button of $('personenlijst').querySelectorAll('button')) button.disabled = personenBezig;
+  const rij=(kies,naam,sub,attr)=>'<li><button type="button" class="naam-rij" data-kies="'+esc(kies)+'" '+attr+' aria-pressed="'+(kies===keuze)+'"><span class="naam">'+esc(naam)+'</span>'+sub+'</button></li>';
+  $('personenlijst').innerHTML = rij('algemeen',algemeenNaam,'','id="algemeen-bewerken"')+personen.map(p =>
+    rij(p.id,p.naam,'<span class="sub">'+esc(p.functie)+(p.telefoon?' · '+esc(p.telefoon):'')+'</span>','data-bewerk="'+esc(p.id)+'"')
+  ).join('');
+  $('persoon-extra').innerHTML=bewerkId ? '<a class="tekstlink" target="_blank" rel="noopener" href="'+esc(persoonlijkeLink(bewerkId,basis))+'">Bekijk</a><button type="button" class="tekstlink" data-link="'+esc(bewerkId)+'">Kopieer link</button><button type="button" class="tekstlink verwijder-link" data-verwijder="'+esc(bewerkId)+'">Verwijderen</button>' : '';
   for (const button of $('persoon-extra').querySelectorAll('button')) button.disabled = personenBezig;
+  toonEditor();
 }
 function agendaVerborgen(ev) {
   return (instellingen.agenda_verborgen || []).some(item=>item.id===ev.id && item.start===ev.start);
@@ -130,23 +148,23 @@ function renderAgenda() {
   const verborgen=komende.filter(agendaVerborgen);
   const zichtbaar = agendaUitgeklapt ? events : events.slice(0, 5);
   $('agenda-meer').hidden = events.length <= 5;
-  $('agenda-meer').textContent = agendaUitgeklapt ? 'Zie minder' : 'Zie meer';
+  $('agenda-meer').textContent = agendaUitgeklapt ? 'Minder' : 'Alle activiteiten';
   $('agenda-meer').setAttribute('aria-expanded', String(agendaUitgeklapt));
   $('agenda').innerHTML = zichtbaar.map(ev => {
     const pinned = vast === ev.id;
-    return '<div class="agenda-item"><div><h3>' + esc(ev.titel) + '</h3><p class="muted">' +
-      esc(ev.tekst.slice(ev.titel.length + 3)) + '</p>' +
-      (pinned ? '<span class="badge">Vastgezet</span>' : agenda.gekozen_id === ev.id ? '<span class="badge">Nu gepubliceerd</span>' : '') +
-      '</div><div class="bloei-acties"><button class="small secondary" data-pin="' + esc(pinned ? '' : ev.id) + '"' +
-      (instellingenBezig ? ' disabled' : '') + '>' + (pinned ? 'Vastzetten opheffen' : 'Zet vast') + '</button><button class="bloei-overslaan" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'" title="Niet tonen in de handtekening" aria-label="'+esc(ev.titel+': overslaan')+'"'+(instellingenBezig?' disabled':'')+'>Overslaan</button></div></div>';
+    const nu = pinned || (!vast && agenda.gekozen_id === ev.id);
+    return '<div class="agenda-item rij'+(nu?' nu':'')+'"><div class="rij-tekst"><span class="naam">' + esc(ev.titel) + '</span><span class="sub">' +
+      esc(ev.tekst.slice(ev.titel.length + 3)) + (nu ? ' · in de handtekening' : '') + '</span>' +
+      '</div><div class="bloei-acties"><button class="tekstlink" data-pin="' + esc(pinned ? '' : ev.id) + '" aria-pressed="'+pinned+'"' +
+      (instellingenBezig ? ' disabled' : '') + '>' + (pinned ? 'Losmaken' : 'Vastzetten') + '</button><button class="tekstlink" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'" title="Niet tonen in de handtekening" aria-label="'+esc(ev.titel+': overslaan')+'"'+(instellingenBezig?' disabled':'')+'>Overslaan</button></div></div>';
   }).join('') || '<p class="empty">Er zijn momenteel geen evenementen beschikbaar.</p>';
   if (vast && !events.some(ev => ev.id === vast)) {
-    $('agenda').insertAdjacentHTML('afterbegin', '<div class="notice">Het vastgezette evenement is afgelopen of niet meer beschikbaar. De handtekening gebruikt het eerstvolgende evenement. <button class="small secondary" data-pin="">Vastzetten opheffen</button></div>');
+    $('agenda').insertAdjacentHTML('afterbegin', '<div class="notice">Het vastgezette evenement is voorbij. De handtekening toont nu het eerstvolgende. <button class="tekstlink" data-pin="">Losmaken</button></div>');
   } else if (vast && !zichtbaar.some(ev => ev.id === vast)) {
     const pinned = events.find(ev => ev.id === vast);
-    $('agenda').insertAdjacentHTML('afterbegin', '<div class="notice">Vastgezet: ' + esc(pinned.tekst) + ' <button class="small secondary" data-pin="">Vastzetten opheffen</button></div>');
+    $('agenda').insertAdjacentHTML('afterbegin', '<div class="notice">Vastgezet: ' + esc(pinned.tekst) + ' <button class="tekstlink" data-pin="">Losmaken</button></div>');
   }
-  if(verborgen.length)$('agenda').insertAdjacentHTML('beforeend','<details id="agenda-herstel"'+(herstelOpen?' open':'')+'><summary>Overgeslagen</summary>'+verborgen.map(ev=>'<div class="agenda-item"><span>'+esc(ev.tekst)+'</span><button class="tekstlink" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'"'+(instellingenBezig?' disabled':'')+'>Terugzetten</button></div>').join('')+'</details>');
+  if(verborgen.length)$('agenda').insertAdjacentHTML('beforeend','<details id="agenda-herstel"'+(herstelOpen?' open':'')+'><summary>Overgeslagen</summary>'+verborgen.map(ev=>'<div class="agenda-item rij"><span>'+esc(ev.tekst)+'</span><button class="tekstlink" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'"'+(instellingenBezig?' disabled':'')+'>Terugzetten</button></div>').join('')+'</details>');
 }
 $('agenda-meer').addEventListener('click', () => { agendaUitgeklapt = !agendaUitgeklapt; renderAgenda(); });
 async function laad() {
@@ -176,11 +194,16 @@ $('login-form').addEventListener('submit', async event => {
   finally { $('inloggen').disabled = false; }
 });
 $('persoon-form').addEventListener('input', () => { dirty = true; });
-for (const id of ['nieuw', 'annuleren']) $(id).addEventListener('click', () => {
+$('persoon-form').addEventListener('input', () => { persoonVoorbeeld(); toonEditor(); });
+$('nieuw').addEventListener('click', () => {
   if (dirty && !confirm('Je invoer leegmaken zonder op te slaan?')) return;
-  resetForm();
-  if(id==='nieuw'){$('persoon-editor').hidden=false;$('naam').focus();}
-  else $('nieuw').focus();
+  resetForm(); keuze='nieuw'; toonEditor(); $('naam').focus();
+});
+$('annuleren').addEventListener('click', () => {
+  const id=bewerkId; resetForm();
+  if(id){const p=personen.find(x=>x.id===id);if(p){bewerkId=id;for(const key of ['naam','functie','telefoon'])$(key).value=p[key];persoonVoorbeeld();renderPersonen();}}
+  else {keuze=smal.matches?null:'algemeen';}
+  toonEditor();
 });
 $('herlaad').addEventListener('click', async () => {
   if (personenBezig || instellingenBezig || kalender.bezig) return;
@@ -197,7 +220,7 @@ async function bewaarPersonen(volgende, message, controle) {
   try {
     const sha = await schrijfBestand('data/personen.json', {personen: volgende}, personenSha, message);
     personen = volgende; personenSha = sha; dirty = false; renderPersonen();
-    $('persoon-status').textContent = 'Opgeslagen. Je kunt verder; de persoonlijke link wordt op de achtergrond bijgewerkt.';
+    $('persoon-status').textContent = 'Opgeslagen.';
     void volgPersonenPublicatie(controle, versie);
     return true;
   } catch (e) { $('persoon-status').textContent = e.message; return false; }
@@ -212,8 +235,8 @@ async function volgPersonenPublicatie(controle, versie) {
   const gepubliceerd = await wachtOpPublicatie('personen.json', controle, {isActueel});
   if (!isActueel()) return;
   $('persoon-status').textContent = gepubliceerd ?
-    'Gepubliceerd. De persoonlijke link is klaar om te delen.' :
-    'Je gegevens zijn opgeslagen. Publicatie duurt wat langer; je kunt gewoon verder. Controleer later de persoonlijke link.';
+    'Gepubliceerd. Laat de collega de handtekening opnieuw kopiëren.' :
+    'Opgeslagen. Publiceren duurt wat langer; kijk straks nog eens.';
 }
 $('persoon-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -226,20 +249,22 @@ $('persoon-form').addEventListener('submit', async event => {
     const volgende = bewerkId ? personen.map(p => p.id === bewerkId ? profiel : p) : [...personen, profiel];
     const gelukt = await bewaarPersonen(volgende, 'Persoonlijke handtekening bijgewerkt', data =>
       data.personen.some(p => p.id === profiel.id && p.naam === profiel.naam && p.functie === profiel.functie && p.telefoon === profiel.telefoon));
-    if (gelukt) { bewerkId = profiel.id; $('formulier-titel').textContent = 'Medewerker bewerken';renderPersonen(); }
+    if (gelukt) { bewerkId = profiel.id; keuze = profiel.id; $('formulier-titel').textContent = 'Medewerker bewerken';renderPersonen(); }
   } catch (e) { $('persoon-status').textContent = e.message; }
 });
 async function persoonActie(event) {
   const button = event.target.closest('button');
   if (!button || personenBezig) return;
+  if (button.dataset.kies === 'algemeen') { kiesAlgemeen(); return; }
   const id = button.dataset.bewerk || button.dataset.link || button.dataset.verwijder;
   const profiel = personen.find(p => p.id === id);
   if (!profiel) return;
   if (button.hasAttribute('data-bewerk')) {
     if (dirty && !confirm('Je invoer is nog niet opgeslagen. Een andere persoon openen?')) return;
-    bewerkId = id; dirty = false;
+    if (smal.matches && keuze === id) { keuze = null; toonEditor(); return; }
+    bewerkId = id; dirty = false; keuze = id;
     for (const key of ['naam', 'functie', 'telefoon']) $(key).value = profiel[key];
-    $('formulier-titel').textContent = 'Medewerker bewerken'; $('persoon-status').textContent = ''; $('persoon-editor').hidden=false;renderPersonen();$('naam').focus();
+    $('formulier-titel').textContent = 'Medewerker bewerken'; $('persoon-status').textContent = ''; persoonVoorbeeld(); renderPersonen();
   } else if (button.hasAttribute('data-link')) {
     const link = persoonlijkeLink(id, basis);
     try { await navigator.clipboard.writeText(link); melding('Persoonlijke link van ' + profiel.naam + ' gekopieerd.'); }
@@ -247,7 +272,7 @@ async function persoonActie(event) {
   } else if (confirm('De persoonlijke link van ' + profiel.naam + ' intrekken? Een al geplakte handtekening wordt hierdoor niet uit e-mails verwijderd.')) {
     const gelukt = await bewaarPersonen(personen.filter(p => p.id !== id), 'Persoonlijke handtekening verwijderd',
       data => !data.personen.some(p => p.id === id));
-    if (gelukt && bewerkId === id) resetForm();
+    if (gelukt && bewerkId === id) { resetForm(); keuze = smal.matches ? null : 'algemeen'; toonEditor(); }
   }
 }
 $('personenlijst').addEventListener('click',persoonActie);
@@ -267,7 +292,7 @@ async function bewaarInstellingen(wijzigingen, statusId) {
     instellingen = volgende;
     sessionStorage.setItem('park-publicatie', aanvraag);
     renderAgenda();
-    $(statusId).textContent = 'Opgeslagen. Je kunt verder; de handtekening wordt op de achtergrond bijgewerkt.';
+    $(statusId).textContent = 'Opgeslagen.';
     void volgInstellingenPublicatie(aanvraag, statusId, versie);
     return true;
   } catch (e) { $(statusId).textContent = e.message; return false; }
@@ -290,7 +315,7 @@ async function volgInstellingenPublicatie(aanvraag, statusId, versie) {
   renderAgenda(); verversVoorbeeld();
   sessionStorage.removeItem('park-publicatie');
   $(statusId).textContent = statusId==='algemeen-status'
-    ? 'Gepubliceerd. De instellingen zijn actief voor alle nieuwe handtekeningen.'
+    ? 'Gepubliceerd. Collega’s kopiëren hun handtekening opnieuw.'
     : 'Gepubliceerd. De agenda is bijgewerkt.';
 }
 $('agenda').addEventListener('click', event => {
