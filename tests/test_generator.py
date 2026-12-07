@@ -161,7 +161,7 @@ class LayoutTests(unittest.TestCase):
 
     def test_inline_wrap_uses_remaining_first_line_and_full_following_lines(self):
         d = ImageDraw.Draw(Image.new('RGB', (600, 1)))
-        f = genereer.mailfont(14, 2)
+        f = genereer.helvetica(14, 2)
         text = 'Rozen en lampenpoetsersgras bij het Parkpaviljoen'
         lines = genereer.mobiele_regels(d, text, f, 596, 400)
         self.assertEqual(' '.join(lines), text)
@@ -234,30 +234,6 @@ class LayoutTests(unittest.TestCase):
                 self.assertLessEqual(d.textlength(line, font=f), 592)
         words = 'Rozen in het Park en bloemen bij het paviljoen'
         self.assertEqual(' '.join(genereer.mobiele_regels(d, words, f, 200)), words)
-
-    def test_unbroken_banner_grows_sideways_without_shrinking_or_wrapping(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            short, long = Path(tmp) / 'short.png', Path(tmp) / 'long.png'
-            genereer.maak_regels_png('Rozen', 'Parkwoensdag', '#00752e', short)
-            genereer.maak_regels_png('Lampenpoetsersgras bij het Parkpaviljoen',
-                                    'Een bijzonder lange evenementtitel met veel woorden · woensdag 30 september, 13:00 uur',
-                                    '#00752e', long)
-            with Image.open(short) as a, Image.open(long) as b:
-                self.assertEqual(a.height, 112)
-                self.assertEqual(b.height, 112)
-                self.assertGreater(b.width, a.width)
-
-    def test_compact_banner_uses_mobile_width_and_grows_for_long_titles(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            short, long = Path(tmp) / 'short.png', Path(tmp) / 'long.png'
-            genereer.maak_png('Rozen', 'Parkwoensdag', '#00752e', short, compact=True)
-            genereer.maak_png('Lampenpoetsersgras bij het Parkpaviljoen',
-                             'Parkbaden in Japanse herfstsfeer en seizoensafsluiter · zondag 30 september, 13:00 uur',
-                             '#00752e', long, compact=True)
-            with Image.open(short) as a, Image.open(long) as b:
-                self.assertEqual(a.width, 600)
-                self.assertEqual(b.width, 600)
-                self.assertGreater(b.height, a.height)
 
     def test_long_titles_wrap_without_losing_content(self):
         drawing = ImageDraw.Draw(Image.new("RGB", (1000, 200)))

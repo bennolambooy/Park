@@ -207,22 +207,9 @@ def font(bestand, maat, S):
     return ImageFont.truetype(str(BASIS / "fonts" / bestand), int(maat * S))
 
 
-def mailfont(maat, S, vet=False):
-    """Arial on macOS; its metric-compatible Liberation Sans on Linux."""
-    naam = 'Arial Bold.ttf' if vet else 'Arial.ttf'
-    linux = 'LiberationSans-Bold.ttf' if vet else 'LiberationSans-Regular.ttf'
-    kandidaten = [Path('/System/Library/Fonts/Supplemental') / naam,
-                  Path('/usr/share/fonts/truetype/liberation2') / linux,
-                  Path('/usr/share/fonts/truetype/liberation') / linux]
-    for pad in kandidaten:
-        if pad.exists():
-            return ImageFont.truetype(str(pad), int(maat * S))
-    raise RuntimeError('Installeer Arial of fonts-liberation voor de compacte handtekening.')
-
-
-def teken_chip(d, x, ycent, label, kleur, S, compact=False, lettertype=None):
+def teken_chip(d, x, ycent, label, kleur, S, lettertype=None):
     """Outlined pill-chip, zoals de tags op de website."""
-    f = lettertype or (mailfont(8.5, S, True) if compact else font("GTWalsheim-Bd.ttf", 8.5, S))
+    f = lettertype or font("GTWalsheim-Bd.ttf", 8.5, S)
     # lichte letterspatiëring, zoals caps op de site
     tw = sum(d.textlength(c, font=f) + 0.7 * S for c in label) - 0.7 * S
     padx, h = 9 * S, 19 * S
@@ -261,31 +248,29 @@ def tekstregels(d, segmenten, fonts, breedte):
     return regels or [[("", False)]]
 
 
-def maak_png(bloei, event, kleur_event, pad, compact=False):
-    S, W = 2, 300 if compact else 560
+def maak_png(bloei, event, kleur_event, pad):
+    """Oudste plaatje (560px), voor handtekeningen van vóór september 2026."""
+    S, W = 2, 560
     proef = ImageDraw.Draw(Image.new("RGB", (W * S, 100)))
-    if compact:
-        fonts = {True: mailfont(14, S), False: mailfont(14, S)}
-    else:
-        fonts = {True: font("GTWalsheim-Bd.ttf", 13, S),
-                 False: font("GTWalsheim-Md.ttf", 13, S)}
-    if " · " in event and not compact:
+    fonts = {True: font("GTWalsheim-Bd.ttf", 13, S),
+             False: font("GTWalsheim-Md.ttf", 13, S)}
+    if " · " in event:
         titel, rest = event.split(" · ", 1)
         event_seg = [(titel, True), ("  ·  " + rest, False)]
     else:
         event_seg = [(event, False)]
     rijen = [("NU IN BLOEI", KLEUREN["groen"], [(bloei, False)]),
              ("IN DE AGENDA", kleur_event, event_seg)]
-    breedtes = [teken_chip(proef, S, 20 * S, label, kleur, S, compact) for label, kleur, _ in rijen]
+    breedtes = [teken_chip(proef, S, 20 * S, label, kleur, S) for label, kleur, _ in rijen]
     x = S + max(breedtes) + 12 * S
     layouts = [tekstregels(proef, seg, fonts, (W - 4) * S - x) for _, _, seg in rijen]
-    regelhoogte = 20 if compact else 18
+    regelhoogte = 18
     hoogtes = [max(32, len(regels) * regelhoogte + 12) for regels in layouts]
     img = Image.new("RGB", (W * S, (sum(hoogtes) + 6) * S), (255, 255, 255))
     d = ImageDraw.Draw(img)
     y = 19 * S
     for (label, kleur, _), regels, hoogte in zip(rijen, layouts, hoogtes):
-        teken_chip(d, S, y, label, kleur, S, compact)
+        teken_chip(d, S, y, label, kleur, S)
         for k, regel in enumerate(regels):
             cx = x
             for char, vet in regel:
@@ -304,26 +289,6 @@ def helvetica(maat, S, vet=False):
     # Nimbus Sans is the Helvetica-compatible font supplied by URW on Linux.
     naam = 'NimbusSans-Bold.otf' if vet else 'NimbusSans-Regular.otf'
     return ImageFont.truetype('/usr/share/fonts/opentype/urw-base35/' + naam, int(maat * S))
-
-
-def maak_regels_png(bloei, event, kleur_event, pad):
-    """Two unbroken lines at 12px. Fixed display height preserves type size as width changes."""
-    S = 2
-    f, chipfont = helvetica(12, S), helvetica(8.5, S, True)
-    rijen = [('NU IN BLOEI', KLEUREN['groen'], ' '.join(bloei.split())),
-             ('IN DE AGENDA', kleur_event, ' '.join(event.split()))]
-    proef = ImageDraw.Draw(Image.new('RGB', (1000, 112)))
-    chipbreedtes = [teken_chip(proef, S, 13*S, label, kleur, S, lettertype=chipfont)
-                   for label, kleur, _ in rijen]
-    x = S + max(chipbreedtes) + 12*S
-    breedte = max(300*S, math.ceil(x + max(proef.textlength(t, font=f) for _, _, t in rijen) + 3*S))
-    img = Image.new('RGB', (breedte, 56*S), 'white')
-    d = ImageDraw.Draw(img)
-    for i, (label, kleur, tekst) in enumerate(rijen):
-        y = (13 + 26*i)*S
-        teken_chip(d, S, y, label, kleur, S, lettertype=chipfont)
-        d.text((x, y), tekst, font=f, fill='#000000', anchor='lm')
-    img.save(pad, optimize=True)
 
 
 def mobiele_regels(d, tekst, f, breedte, eerste_breedte=None):
@@ -432,9 +397,6 @@ def main():
     print(f"Nu in bloei:  {bloei}")
     print(f"In de agenda: {event}  [{seizoen(event_datum)}]")
     maak_png(bloei, event, KLEUREN[seizoen(event_datum)], DOCS / "handtekening.png")
-    maak_png(bloei, event, KLEUREN[seizoen(event_datum)], DOCS / "handtekening-compact.png", compact=True)
-    maak_regels_png(bloei, event, KLEUREN[seizoen(event_datum)], DOCS / 'handtekening-regels.png')
-    maak_mobiel_png(bloei, event, KLEUREN[seizoen(event_datum)], DOCS / 'handtekening-mobiel.png')
     maak_mobiel_png(bloei, event, KLEUREN[seizoen(event_datum)], DOCS / 'handtekening-mail.png', vaste_mailmaat=True)
     (DOCS / "handtekening.txt").write_text(
         f"Nu in bloei: {bloei}\nIn de agenda: {event}\n")

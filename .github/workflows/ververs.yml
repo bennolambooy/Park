@@ -2,7 +2,9 @@ name: Ververs handtekening
 
 on:
   schedule:
-    - cron: "30 4 * * *"
+    # Na middernacht een paar pogingen: GitHub start geplande runs vaak uren te laat
+    # of slaat er een over. Er wordt alleen iets gepubliceerd als het plaatje verandert.
+    - cron: "7 23,0-5 * * *"
   workflow_dispatch:
   push:
     branches: [main]
