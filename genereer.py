@@ -5,7 +5,8 @@ Vormgeving volgt de huisstijl van hetparkinrotterdam.nl: Roslindale (serif) en
 GT Walsheim (schreefloos), parkgroen #00752e en de seizoenskleuren van de site
 (lente paars, zomer rood, herfst oker, winter blauw).
 
-Output in docs/: handtekening.png, handtekening.txt, index.html
+Output in docs/ (niet in Git): plaatjes, index.html en de openbare JSON.
+GitHub Actions publiceert die map direct op GitHub Pages.
 Draait dagelijks via GitHub Actions, maar werkt ook lokaal: python3 genereer.py
 """
 import json
@@ -27,6 +28,8 @@ from park.personen import valideer_personen
 BASIS = Path(__file__).parent
 DOCS = BASIS / "docs"
 AGENDA_URL = "https://hetparkinrotterdam.nl/agenda"
+# De live site: hier staat de laatst gepubliceerde agenda als terugval.
+PUBLIEK_URL = "https://bennolambooy.github.io/Park/"
 
 # huisstijlkleuren van hetparkinrotterdam.nl (uit assets/css/bundle.css)
 KLEUREN = {
@@ -129,6 +132,14 @@ def lees_instellingen():
         return {}
 
 
+def lees_vorige_agenda():
+    """De laatst gepubliceerde agenda: lokaal als die er is, anders van de live site."""
+    try:
+        return json.loads((DOCS / "agenda.json").read_text())
+    except (OSError, ValueError):
+        return json.loads(haal(PUBLIEK_URL + "agenda.json"))
+
+
 def schrijf_agenda(events, dag, gekozen, instellingen, waarschuwing=""):
     """Publiceer de werkelijk gekozen activiteit en de verwerkte aanvraag."""
     data = {"bijgewerkt": dag.isoformat(),
@@ -160,12 +171,12 @@ def kies_event(dag):
         print(f"Agenda ophalen mislukt ({e}); gebruik de laatst bekende agenda.", file=sys.stderr)
         waarschuwing = "De agenda kon niet worden opgehaald. De laatst bekende evenementen worden gebruikt."
         try:
-            vorige = json.loads((DOCS / "agenda.json").read_text())
+            vorige = lees_vorige_agenda()
             events = [{**ev, "start": date.fromisoformat(ev["start"]),
                        "eind": date.fromisoformat(ev["eind"]),
                        "id": ev.get("id", ev.get("url", ev["titel"]))}
                       for ev in vorige["events"]]
-        except (OSError, ValueError, KeyError):
+        except Exception:
             events = []
     events = [ev for ev in events if ev["eind"] >= dag]
     verborgen = instellingen.get("agenda_verborgen", [])
