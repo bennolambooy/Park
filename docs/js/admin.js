@@ -1,6 +1,6 @@
 import {toegang} from './gate.js?v=20261207-1';
 import {inloggen, uitloggen, isIngelogd, leesBestand, schrijfBestand} from './github.js?v=20260917-11';
-import {persoonlijkeLink, valideerPersoon} from './signature.js?v=20260917-11';
+import {persoonlijkeLink, valideerPersoon, handtekening} from './signature.js?v=20260917-11';
 import {esc, leesPubliek, wachtOpPublicatie} from './shared.js?v=20260917-11';
 import {bloeikalender} from './calendar.js?v=20261207-1';
 import {ALGEMENE_VELDEN, algemeneTekst} from './general.js?v=20260917-11';
@@ -15,7 +15,35 @@ let bewerkId = null, dirty = false, personenBezig = false, instellingenBezig = f
 let personenPublicatie = 0, instellingenPublicatie = 0;
 let agendaUitgeklapt = false;
 let algemeenDirty = false;
-$('algemeen-velden').innerHTML=ALGEMENE_VELDEN.map(([key,label,,max])=>'<label class="field">'+esc(label)+'<input data-algemeen="'+key+'" type="'+(key.endsWith('_url')?'url':'text')+'" required maxlength="'+max+'"></label>').join('');
+// Fields grouped by what people recognise in the signature; links rarely change, so they start folded.
+const VELD = Object.fromEntries(ALGEMENE_VELDEN.map(([key,label,,max])=>[key,{label,max}]));
+const LABELS = {groet:'Groet', naam:'Naam bij de algemene handtekening', opening:'Tekst over het Parkpaviljoen',
+  adres1:'Straat en huisnummer', adres2:'Postcode en plaats', website_tekst:'Website zoals je hem ziet', website_url:'Link naar de website',
+  volgen:'Tekst vóór de sociale media', nieuwsbrief_url:'Link naar de nieuwsbrief', facebook_url:'Facebook', instagram_url:'Instagram', linkedin_url:'LinkedIn'};
+const veld=(key,{hint='',breed=false}={})=>'<label class="field'+(breed?' breed':'')+'">'+esc(LABELS[key]||VELD[key].label)+
+  '<input data-algemeen="'+key+'" type="'+(key.endsWith('_url')?'url':'text')+'" required maxlength="'+VELD[key].max+'"'+(key.endsWith('_url')?' inputmode="url" spellcheck="false"':'')+'>'+
+  (hint?'<small class="hint">'+esc(hint)+'</small>':'')+'</label>';
+$('algemeen-velden').innerHTML=
+  '<fieldset class="groep"><legend>Afsluiting</legend><div class="velden-2">'+veld('groet')+veld('naam',{hint:'Alleen bij Algemeen. Collega’s zien hier hun eigen naam.'})+'</div></fieldset>'+
+  '<fieldset class="groep"><legend>Parkpaviljoen</legend>'+veld('opening',{breed:true})+'</fieldset>'+
+  '<fieldset class="groep"><legend>Adres</legend><label class="vinkje"><input id="toon-adres" type="checkbox" name="toon_adres"> Adres tonen in de handtekening</label>'+
+    '<div class="velden-2" id="adres-velden">'+veld('adres1')+veld('adres2')+'</div></fieldset>'+
+  '<details class="groep links-groep"><summary>Links naar website, nieuwsbrief en sociale media</summary>'+
+    '<p class="fine">Pas deze alleen aan als een adres op internet verandert.</p>'+
+    '<div class="velden-2">'+veld('website_tekst')+veld('website_url')+'</div>'+veld('volgen',{breed:true})+veld('nieuwsbrief_url',{breed:true})+
+    '<div class="velden-3">'+veld('facebook_url')+veld('instagram_url')+veld('linkedin_url')+'</div></details>';
+// A folded field with an error must open, otherwise the browser cannot show the message.
+$('algemeen-form').addEventListener('invalid',event=>{const d=event.target.closest('details');if(d)d.open=true;},true);
+function toonVoorbeeld(){
+  $('adres-velden').hidden=!$('toon-adres').checked;
+  try{
+    const algemeen=algemeneTekst(Object.fromEntries([...$('algemeen-velden').querySelectorAll('input[data-algemeen]')].map(el=>[el.dataset.algemeen,el.value])));
+    const stijl=gekozenStijl();
+    $('algemeen-voorbeeld').innerHTML=handtekening(null,{basis,algemeen,toonAdres:$('toon-adres').checked,logovariant:stijl==='random'?'groen':stijl}).html;
+  }catch(e){$('algemeen-voorbeeld').innerHTML='<p class="fine">'+esc(e.message)+'</p>';}
+}
+$('algemeen-form').addEventListener('input',toonVoorbeeld);
+$('algemeen-form').addEventListener('change',toonVoorbeeld);
 function vulAlgemeen(){
   const data=algemeneTekst(instellingen.algemeen);
   $('algemeen-naam').textContent=data.naam;
@@ -25,6 +53,7 @@ function vulAlgemeen(){
     const stijl=['random','seizoen','groen'].includes(instellingen.logostijl)?instellingen.logostijl:'random';
     document.querySelector('input[name="logostijl"][value="'+stijl+'"]').checked=true;
   }
+  toonVoorbeeld();
 }
 $('algemeen-bewerken').addEventListener('click',()=>{
   if(instellingenBezig)return;
