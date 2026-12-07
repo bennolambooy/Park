@@ -209,10 +209,10 @@ class LayoutTests(unittest.TestCase):
                 self.assertEqual([call.args[2] for call in draw.call_args_list],
                                  ['NU IN BLOEI', bloom.strip(), 'IN DE AGENDA', event.strip()])
                 with Image.open(pad) as img:
-                    self.assertEqual(img.size, (900, 120))
-                    # The longest possible fitted block is 110px high; the
+                    self.assertEqual(img.size, (1260, 168))
+                    # The longest possible fitted block is 154px high; the
                     # bottom stays white, proving the fixed canvas did not crop.
-                    self.assertEqual(img.crop((0, 110, 900, 120)).getextrema(),
+                    self.assertEqual(img.crop((0, 154, 1260, 168)).getextrema(),
                                      ((255, 255), (255, 255), (255, 255)))
 
     def test_current_park_lines_fit_without_breaking(self):

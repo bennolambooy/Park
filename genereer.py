@@ -333,6 +333,9 @@ def tekst_bovenkant(d, f, y, regelhoogte):
     return y + (regelhoogte-(bottom-top))/2-top
 
 
+MAILBREEDTE, MAILHOOGTE = 1260, 168
+
+
 def maak_mobiel_png(bloei, event, kleur_event, pad, *, vaste_mailmaat=False):
     """Exactly two unbroken rows; scale the whole block to fit, never wrap or cut."""
     # Supersample curves and type, then retain 3x resolution for high-DPI mail.
@@ -360,11 +363,11 @@ def maak_mobiel_png(bloei, event, kleur_event, pad, *, vaste_mailmaat=False):
         d.text((S+pw+spatie, tekst_bovenkant(d, f, y, regelhoogte)), tekst, font=f, fill=KLEUREN['tekst'])
         y += regelhoogte + 8*S
     if vaste_mailmaat:
-        # A fixed 300 x 40 display canvas lets Mail reserve an explicit height.
+        # A fixed 420 x 56 display canvas lets Mail reserve an explicit height.
         # Fit the full, unbroken rows proportionally; never stretch to the box.
-        # At 300px it also fits a 320px viewport with normal message margins.
-        inhoud = img.resize((900, max(1, round(hoogte*900/breedte))), Image.Resampling.LANCZOS)
-        img = Image.new('RGB', (900, 120), 'white')
+        # 1260 x 168 is exactly 3x, sharp on high-density phone screens.
+        inhoud = img.resize((MAILBREEDTE, max(1, round(hoogte*MAILBREEDTE/breedte))), Image.Resampling.LANCZOS)
+        img = Image.new('RGB', (MAILBREEDTE, MAILHOOGTE), 'white')
         img.paste(inhoud, (0, 0))
     else:
         img = img.resize((W*3, max(1, round(hoogte*W*3/breedte))), Image.Resampling.LANCZOS)

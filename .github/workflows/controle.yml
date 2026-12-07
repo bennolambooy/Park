@@ -27,6 +27,18 @@ jobs:
       - name: Maak huisstijlfonts beschikbaar voor de controles
         run: python -c "from genereer import zorg_voor_fonts; zorg_voor_fonts()"
       - run: python -m unittest discover -s tests -v
+      - name: Maak het actuele blok opnieuw met de code van deze wijziging
+        # Het gepubliceerde plaatje wordt alleen op main ververst; zo test de
+        # browsercontrole het formaat dat deze wijziging gaat opleveren.
+        run: |
+          python -c "
+          from pathlib import Path
+          from genereer import maak_mobiel_png, KLEUREN
+          regels = Path('docs/handtekening.txt').read_text().splitlines()
+          bloei = regels[0].split(': ', 1)[1]
+          event = regels[1].split(': ', 1)[1]
+          maak_mobiel_png(bloei, event, KLEUREN['groen'], Path('docs/handtekening-mail.png'), vaste_mailmaat=True)
+          "
       - run: npm test
       - run: npm run test:browser
       - run: npm run test:layout
