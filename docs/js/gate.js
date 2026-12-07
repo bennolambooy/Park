@@ -1,19 +1,25 @@
-import {controleerToegang, isIngelogd, uitloggen} from './github.js?v=20260917-11';
+import {controleerToegang, inloggen, isIngelogd, uitloggen} from './github.js?v=20260917-11';
 
-export async function toegang() {
-  if (sessionStorage.getItem('park-toegang') !== 'open' && !isIngelogd()) {
+// Eén inlogscherm. Op de beheerpagina start het meteen de beheersessie,
+// zodat niemand hetzelfde wachtwoord twee keer hoeft in te typen.
+export async function toegang({beheer = false} = {}) {
+  const open = beheer ? isIngelogd() : (sessionStorage.getItem('park-toegang') === 'open' || isIngelogd());
+  if (!open) {
     const gate = document.createElement('div');
     gate.className = 'toegang';
     gate.innerHTML = '<section class="panel login"><img src="woordbeeld-groen.png" width="144" alt="het Park">' +
-      '<h1 style="font-size:30px;margin-top:24px">Handtekeningen</h1>' +
-      '<form><label class="field">Wachtwoord<input type="password" required autocomplete="current-password"></label>' +
-      '<button>Open handtekeningen</button></form><p class="status" role="status"></p></section>';
+      '<h1 style="font-size:30px;margin-top:24px">' + (beheer ? 'Beheer' : 'Handtekeningen') + '</h1>' +
+      '<form><input type="text" name="username" autocomplete="username" value="het Park" readonly hidden>' +
+      '<label class="field">Wachtwoord<input type="password" required autocomplete="current-password"></label>' +
+      '<button>' + (beheer ? 'Inloggen' : 'Open handtekeningen') + '</button></form><p class="status" role="status"></p></section>';
     document.body.append(gate);
     await new Promise(resolve => gate.querySelector('form').addEventListener('submit', async event => {
       event.preventDefault();
       const button = gate.querySelector('button'); button.disabled = true;
       try {
-        await controleerToegang(gate.querySelector('input').value);
+        const wachtwoord = gate.querySelector('input[type=password]').value;
+        if (beheer) { await inloggen(wachtwoord); sessionStorage.setItem('park-toegang', 'open'); }
+        else await controleerToegang(wachtwoord);
         gate.remove(); resolve();
       } catch (e) { gate.querySelector('.status').textContent = e.message; }
       finally { button.disabled = false; }

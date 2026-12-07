@@ -5,7 +5,7 @@ import {esc, leesPubliek, wachtOpPublicatie} from './shared.js?v=20260917-11';
 import {bloeikalender} from './calendar.js?v=20260917-11';
 import {ALGEMENE_VELDEN, algemeneTekst} from './general.js?v=20260917-11';
 
-await toegang();
+await toegang({beheer: true});
 
 const $ = id => document.getElementById(id);
 const kalender = bloeikalender($('bloeikalender'));
