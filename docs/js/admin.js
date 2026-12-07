@@ -140,7 +140,6 @@ function agendaVerborgen(ev) {
   return (instellingen.agenda_verborgen || []).some(item=>item.id===ev.id && item.start===ev.start);
 }
 function renderAgenda() {
-  const herstelOpen=$('agenda-herstel')?.open;
   const id = instellingen.vastgezet_id;
   const vast = id !== undefined ? id : agenda?.events.find(ev => ev.titel === instellingen.vastgezet_titel)?.id;
   const komende = (agenda?.events || []).filter(ev => ev.eind >= parkVandaag()).sort((a,b) => a.start.localeCompare(b.start) || (a.tijd || '').localeCompare(b.tijd || ''));
@@ -164,9 +163,13 @@ function renderAgenda() {
     const pinned = events.find(ev => ev.id === vast);
     $('agenda').insertAdjacentHTML('afterbegin', '<div class="notice">Vastgezet: ' + esc(pinned.tekst) + ' <button class="tekstlink" data-pin="">Losmaken</button></div>');
   }
-  if(verborgen.length)$('agenda').insertAdjacentHTML('beforeend','<details id="agenda-herstel"'+(herstelOpen?' open':'')+'><summary>Overgeslagen</summary>'+verborgen.map(ev=>'<div class="agenda-item rij"><span>'+esc(ev.tekst)+'</span><button class="tekstlink" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'"'+(instellingenBezig?' disabled':'')+'>Terugzetten</button></div>').join('')+'</details>');
+  $('agenda-herstel-knop').hidden=!verborgen.length;if(!verborgen.length){$('agenda-herstel').hidden=true;$('agenda-herstel-knop').setAttribute('aria-expanded','false');}
+  $('agenda-herstel').innerHTML=verborgen.map(ev=>'<div class="agenda-item rij"><span>'+esc(ev.tekst)+'</span><button class="tekstlink" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'"'+(instellingenBezig?' disabled':'')+'>Terugzetten</button></div>').join('');
 }
 $('agenda-meer').addEventListener('click', () => { agendaUitgeklapt = !agendaUitgeklapt; renderAgenda(); });
+$('agenda-herstel-knop').addEventListener('click', () => {
+  const open = $('agenda-herstel').hidden; $('agenda-herstel').hidden = !open; $('agenda-herstel-knop').setAttribute('aria-expanded', String(open));
+});
 async function laad() {
   const [p, settings, a] = await Promise.all([
     leesBestand('data/personen.json'), leesBestand('data/instellingen.json'), leesPubliek('agenda.json'),
@@ -318,7 +321,7 @@ async function volgInstellingenPublicatie(aanvraag, statusId, versie) {
     ? 'Gepubliceerd. Collega’s kopiëren hun handtekening opnieuw.'
     : 'Gepubliceerd. De agenda is bijgewerkt.';
 }
-$('agenda').addEventListener('click', event => {
+function agendaKlik(event) {
   const button = event.target.closest('[data-pin], [data-agenda-skip]');
   if (!button || instellingenBezig) return;
   if(button.hasAttribute('data-agenda-skip')){
@@ -336,7 +339,9 @@ $('agenda').addEventListener('click', event => {
   const id = button.dataset.pin;
   const activiteit = agenda.events.find(ev => ev.id === id);
   bewaarInstellingen({vastgezet_id: id, vastgezet_titel: activiteit?.titel || ''}, 'agenda-status');
-});
+}
+$('agenda').addEventListener('click', agendaKlik);
+$('agenda-herstel').addEventListener('click', agendaKlik);
 window.addEventListener('beforeunload', event => {
   if (dirty || personenBezig || instellingenBezig || kalender.dirty || kalender.bezig || instellingenGewijzigd()) { event.preventDefault(); event.returnValue = ''; }
 });

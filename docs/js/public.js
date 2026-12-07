@@ -76,7 +76,6 @@ async function start() {
 }
 function melding(tekst) { $('melding').hidden = !tekst; $('melding').textContent = tekst; }
 
-document.querySelector('a[href="#installeren"]').addEventListener('click', () => { $('installeren').open = true; });
 $('lijst').addEventListener('click', event => {
   const knop = event.target.closest('[data-kies]');
   if (knop) kies(Number(knop.dataset.kies), {scroll: smal.matches});

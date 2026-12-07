@@ -89,6 +89,9 @@ export function bloeikalender(root) {
           stukken.map(([a,b])=>'<span class="bloeibalk'+(gepauzeerd(e)?' gepauzeerd':'')+'" style="grid-column:'+(a+2)+' / '+(b+3)+'" aria-hidden="true"></span>').join('')+'</button>';
       }).join('')+'</div></div>';
     if(!behoudEditor)$('bloei-bewerken').innerHTML=edit===null?'':editor(data.entries[edit],edit);
+    // Start the year view at what blooms now, not in January.
+    const kal=$('bloei-jaar').querySelector('.kal'),eerste=kal.querySelector('.inpool')?.closest('.kalrij');
+    if(eerste&&!behoudEditor&&edit===null)kal.scrollTop=eerste.offsetTop-kal.querySelector('.kalkop').offsetHeight;
     renderKeuzes();
     $('bloei-opslaan').disabled=!dirty||bezig;$('bloei-opslaan').hidden=!dirty;
   }

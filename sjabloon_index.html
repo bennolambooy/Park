@@ -11,26 +11,24 @@
   <main>
     <h1 id="titel">Handtekeningen</h1>
     <div id="melding" class="notice" role="status" hidden></div>
-    <div class="werkvlak">
+    <div class="werkvlak blok">
       <ul id="lijst" class="namen" aria-label="Kies een handtekening"></ul>
       <section id="voorbeeld" class="voorbeeld" aria-label="Handtekening" hidden>
         <div class="vel"><div class="signature-wrap" id="handtekening" tabindex="0">Even laden…</div></div>
-        <div class="actions"><button id="kopieer" disabled>Kopieer handtekening</button><button class="tekstlink" id="andere-kleur" hidden>Andere logokleur</button><button class="tekstlink" id="kopieer-html">Kopieer als code</button><a class="tekstlink" href="#installeren">Hulp bij instellen</a></div>
+        <div class="actions"><button id="kopieer" disabled>Kopieer handtekening</button><button class="tekstlink" id="andere-kleur" hidden>Andere logokleur</button><button class="tekstlink" id="kopieer-html">Kopieer als code</button></div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
     </div>
     <details class="sectie hulp" id="installeren">
-      <summary class="sectiekop"><h2>Hulp bij instellen</h2><span class="plus" aria-hidden="true"></span></summary>
+      <summary class="sectiekop"><h2>Hulp bij instellen</h2><span class="tekstlink knop-open" aria-hidden="true"><span class="dicht">Openen</span><span class="open">Sluiten</span></span></summary>
       <div class="hulp-kolommen">
         <div><h3>Outlook</h3>
           <p>Instellingen → Accounts → Handtekeningen. Plak, en kies het juiste account. Klassieke Outlook: Bestand → Opties → E-mail → Handtekeningen.</p>
           <p class="fine">Klassieke Outlook voor Windows bewaart plaatjes als bijlage; bloei en agenda blijven dan staan. Gebruik liever de nieuwe Outlook. <a href="https://www.codetwo.com/kb/prevent-embedding-pictures-in-outlook/" target="_blank" rel="noopener">Uitzetten ↗</a> · <a href="https://support.microsoft.com/en-gb/outlook/mail/how-to-add-and-change-an-email-signature-in-outlook" target="_blank" rel="noopener">Microsoft ↗</a></p></div>
-        <div><h3>Apple Mail op Mac</h3>
-          <p>Mail → Instellingen → Handtekeningen. Kies je account en plak. Zet ‘Gebruik altijd mijn standaardberichtlettertype’ uit.</p>
-          <p class="fine"><a href="https://support.apple.com/guide/mail/change-signatures-settings-cpmlprefsig/mac" target="_blank" rel="noopener">Apple ↗</a></p></div>
-        <div><h3>iPhone</h3>
-          <p>Kopieer in Safari. Instellingen → Apps → Mail → Handtekening, en plak.</p>
-          <p class="fine">Stuur jezelf een testmail: soms valt de opmaak weg. <a href="https://support.apple.com/guide/iphone/change-mail-settings-iph80dabb18b/ios" target="_blank" rel="noopener">Apple ↗</a></p></div>
+        <div><h3>Apple Mail</h3>
+          <p>Mac: Mail → Instellingen → Handtekeningen. Kies je account en plak. Zet ‘Gebruik altijd mijn standaardberichtlettertype’ uit.</p>
+          <p>iPhone: kopieer in Safari, dan Instellingen → Apps → Mail → Handtekening, en plak.</p>
+          <p class="fine">Stuur jezelf een testmail: op de iPhone valt de opmaak soms weg. <a href="https://support.apple.com/guide/mail/change-signatures-settings-cpmlprefsig/mac" target="_blank" rel="noopener">Mac ↗</a> · <a href="https://support.apple.com/guide/iphone/change-mail-settings-iph80dabb18b/ios" target="_blank" rel="noopener">iPhone ↗</a></p></div>
         <div><h3>Gmail</h3>
           <p>Tandwiel → Alle instellingen bekijken → Algemeen → Handtekening. Plak, kies hem als standaard en klik onderaan op Wijzigingen opslaan.</p>
           <p class="fine"><a href="https://support.google.com/mail/answer/8395" target="_blank" rel="noopener">Google ↗</a></p></div>

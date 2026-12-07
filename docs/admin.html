@@ -20,10 +20,10 @@
         <button id="inloggen">Inloggen</button></form>
     </section>
     <div id="beheer" hidden>
-      <div class="duo">
         <section class="sectie" id="bloeikalender" aria-labelledby="bloei-kop">
           <div class="sectiekop"><h2 id="bloei-kop">Bloei</h2><button id="bloei-toevoegen" type="button" class="secondary" aria-expanded="false" aria-controls="bloei-nieuw">Toevoegen</button></div>
-          <fieldset id="bloei-velden" class="bloei-velden" aria-label="Bloei" hidden>
+          <fieldset id="bloei-velden" class="bloei-velden bloei-twee" aria-label="Bloei" hidden>
+            <div class="bloei-nu"><h3>Bloeit nu</h3>
             <form id="bloei-nieuw" class="bloei-editor" hidden>
               <label class="field bloei-tekst">Wat bloeit er?<input id="bloei-nieuw-tekst" required maxlength="70" autocomplete="off"></label>
               <label class="field">Van<select id="bloei-nieuw-van"></select></label>
@@ -33,10 +33,11 @@
             <div id="bloei-keuzes" class="rijen" role="group" aria-label="Bloei in de handtekening"></div>
             <div class="actions" id="bloei-opslaan-rij"><button id="bloei-opslaan" type="button" disabled hidden>Wijzigingen opslaan</button></div>
             <details id="bloei-verborgen" hidden><summary>Overgeslagen</summary><div id="bloei-herstel" class="rijen"></div></details>
-            <details id="bloei-overzicht"><summary>Jaaroverzicht</summary>
+            </div>
+            <div id="bloei-overzicht" class="bloei-jaar"><h3>Jaaroverzicht</h3>
               <div id="bloei-jaar"></div>
               <div id="bloei-bewerken"></div>
-            </details>
+            </div>
           </fieldset>
           <p id="bloei-status" class="status" role="status" aria-live="polite"></p>
           <button id="bloei-herlaad" type="button" class="tekstlink" hidden>Opnieuw laden</button>
@@ -45,9 +46,9 @@
           <div class="sectiekop"><h2 id="agenda-kop">Agenda</h2></div>
           <p id="agenda-status" class="status" role="status" aria-live="polite"></p>
           <div id="agenda" class="rijen"></div>
-          <button id="agenda-meer" class="tekstlink" aria-expanded="false" aria-controls="agenda" hidden>Alle activiteiten</button>
+          <div class="onder"><button id="agenda-meer" class="tekstlink" aria-expanded="false" aria-controls="agenda" hidden>Alle activiteiten</button><button id="agenda-herstel-knop" class="tekstlink" aria-expanded="false" aria-controls="agenda-herstel" hidden>Overgeslagen</button></div>
+          <div id="agenda-herstel" class="rijen" hidden></div>
         </section>
-      </div>
       <section class="sectie" id="medewerkers-beheer" aria-labelledby="handtekeningen-kop">
         <div class="sectiekop"><h2 id="handtekeningen-kop">Handtekeningen</h2><button id="nieuw" type="button" class="secondary">Toevoegen</button></div>
         <div class="werkvlak">
