@@ -1,6 +1,6 @@
 import {handtekening, kiesLogovariant} from './signature.js?v=20261009-1';
 import {leesPubliek, kopieer, kopieerHtmlTekst, esc} from './shared.js?v=20260917-11';
-import {toegang} from './gate.js?v=20260917-11';
+import {toegang} from './gate.js?v=20261207-1';
 import {algemeneTekst} from './general.js?v=20260917-11';
 
 const $ = id => document.getElementById(id);
@@ -57,8 +57,8 @@ function renderOverzicht() {
   if (overzicht.hidden) return;
   // One choice per person, following the global style. Copy keeps this choice.
   kaarten = [null, ...allePersonen].map(p => ({persoon:p, variant:logo}));
-  const preview=(p,n)=>'<div class="kaart-voorbeeld" id="voorbeeld-'+n+'" hidden><div class="signature-wrap" id="kaart-'+n+'" tabindex="0">'+maakHandtekening(p,{versie:agenda?.versie || ''}).html+'</div><button class="tekstlink" data-html="'+n+'">Kopieer HTML</button></div>';
-  const naamKnop=(naam,n)=>'<button type="button" class="naam-voorbeeld" data-preview="'+n+'" aria-expanded="false" aria-controls="voorbeeld-'+n+'" aria-label="Bekijk handtekening van '+esc(naam)+'">'+esc(naam)+'</button>';
+  const preview=(p,n)=>'<div class="kaart-voorbeeld" id="voorbeeld-'+n+'" hidden><div class="signature-wrap" id="kaart-'+n+'" tabindex="0">'+maakHandtekening(p,{versie:agenda?.versie || ''}).html+'</div><button class="tekstlink" data-html="'+n+'" title="Alleen nodig als je mailprogramma om HTML-code vraagt">Kopieer als code (voor gevorderden)</button></div>';
+  const naamKnop=(naam,n)=>'<button type="button" class="naam-voorbeeld" data-preview="'+n+'" aria-expanded="false" aria-controls="voorbeeld-'+n+'" aria-label="Bekijk handtekening van '+esc(naam)+'"><span class="pijl" aria-hidden="true">▸</span>'+esc(naam)+'</button>';
   const kopieerKnop=(naam,n)=>'<button class="secondary small" data-copy="'+n+'" aria-label="Kopieer handtekening van '+esc(naam)+'">Kopieer</button>';
   const algemeenNaam=algemeneTekst(agenda?.algemeen).naam;
   overzicht.innerHTML = '<section class="panel"><h2>Algemeen</h2>' +
@@ -94,8 +94,18 @@ $('overzicht').addEventListener('click', async event => {
     if (status.startsWith('Gekopieerd.')) container.hidden = wasHidden;
     $('overzicht').querySelector('[data-preview="'+i+'"]').setAttribute('aria-expanded',String(!container.hidden));
     $('kaart-status-' + i).textContent = status;
+    bevestig(button, status);
   }
 });
+// The button itself confirms the copy, so nobody has to look for the status line.
+function bevestig(knop, status) {
+  if (!status.startsWith('Gekopieerd.')) return;
+  knop.dataset.label ??= knop.textContent;
+  knop.textContent = '✓ Gekopieerd';
+  knop.classList.add('gekopieerd');
+  clearTimeout(knop.timer);
+  knop.timer = setTimeout(() => { knop.textContent = knop.dataset.label; knop.classList.remove('gekopieerd'); }, 4000);
+}
 $('kopieer-html').addEventListener('click', async () => {
   if (!klaar) return;
   $('status').textContent = await kopieerHtmlTekst(maakHandtekening(persoon).html);
@@ -107,7 +117,9 @@ $('kopieer').addEventListener('click', async () => {
   const signature = maakHandtekening(persoon);
   // Manual selection fallback also needs stable URLs, not preview cache-busters.
   $('handtekening').innerHTML = signature.html;
-  $('status').textContent = await kopieer(signature.html, signature.tekst, $('handtekening'));
+  const status = await kopieer(signature.html, signature.tekst, $('handtekening'));
+  $('status').textContent = status;
+  bevestig($('kopieer'), status);
 });
 $('andere-kleur').addEventListener('click', () => {
   logo = logo === 'groen' ? 'seizoen' : 'groen';

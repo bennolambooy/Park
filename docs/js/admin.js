@@ -1,8 +1,8 @@
-import {toegang} from './gate.js?v=20260917-11';
+import {toegang} from './gate.js?v=20261207-1';
 import {inloggen, uitloggen, isIngelogd, leesBestand, schrijfBestand} from './github.js?v=20260917-11';
 import {persoonlijkeLink, valideerPersoon} from './signature.js?v=20260917-11';
 import {esc, leesPubliek, wachtOpPublicatie} from './shared.js?v=20260917-11';
-import {bloeikalender} from './calendar.js?v=20260917-11';
+import {bloeikalender} from './calendar.js?v=20261207-1';
 import {ALGEMENE_VELDEN, algemeneTekst} from './general.js?v=20260917-11';
 
 await toegang({beheer: true});
@@ -47,6 +47,9 @@ $('algemeen-form').addEventListener('submit',async event=>{
 function parkVandaag() {
   return new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Amsterdam'}).format(new Date());
 }
+// Shows the block exactly as it is published; the timestamp only bypasses the browser cache.
+function verversVoorbeeld() { $('nu-beeld').src = 'handtekening-mail.png?t=' + Date.now(); }
+setInterval(() => { if (!document.hidden && isIngelogd()) verversVoorbeeld(); }, 60000);
 function melding(tekst) { $('melding').textContent = tekst; $('melding').hidden = !tekst; }
 function sessie() {
   $('login').hidden = isIngelogd();
@@ -105,7 +108,7 @@ function renderAgenda() {
       esc(ev.tekst.slice(ev.titel.length + 3)) + '</p>' +
       (pinned ? '<span class="badge">Vastgezet</span>' : agenda.gekozen_id === ev.id ? '<span class="badge">Nu gepubliceerd</span>' : '') +
       '</div><div class="bloei-acties"><button class="small secondary" data-pin="' + esc(pinned ? '' : ev.id) + '"' +
-      (instellingenBezig ? ' disabled' : '') + '>' + (pinned ? 'Vastzetten opheffen' : 'Zet vast') + '</button><button class="bloei-overslaan" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'" title="Deze activiteit overslaan" aria-label="'+esc(ev.titel+': deze activiteit overslaan')+'"'+(instellingenBezig?' disabled':'')+'>×</button></div></div>';
+      (instellingenBezig ? ' disabled' : '') + '>' + (pinned ? 'Vastzetten opheffen' : 'Zet vast') + '</button><button class="bloei-overslaan" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'" title="Niet tonen in de handtekening" aria-label="'+esc(ev.titel+': overslaan')+'"'+(instellingenBezig?' disabled':'')+'>Overslaan</button></div></div>';
   }).join('') || '<p class="empty">Er zijn momenteel geen evenementen beschikbaar.</p>';
   if (vast && !events.some(ev => ev.id === vast)) {
     $('agenda').insertAdjacentHTML('afterbegin', '<div class="notice">Het vastgezette evenement is afgelopen of niet meer beschikbaar. De handtekening gebruikt het eerstvolgende evenement. <button class="small secondary" data-pin="">Vastzetten opheffen</button></div>');
@@ -123,7 +126,7 @@ async function laad() {
   personen = p.data.personen.map(valideerPersoon); personenSha = p.sha;
   instellingen = settings.data; instellingenSha = settings.sha; agenda = a;
   vulAlgemeen();
-  renderPersonen(); renderAgenda();
+  renderPersonen(); renderAgenda(); verversVoorbeeld();
   await kalender.laad();
   if(location.hash === '#bloeikalender') $('bloeikalender').scrollIntoView();
   const pending = sessionStorage.getItem('park-publicatie');
@@ -254,7 +257,7 @@ async function volgInstellingenPublicatie(aanvraag, statusId, versie) {
     return;
   }
   agenda = gepubliceerd;
-  renderAgenda();
+  renderAgenda(); verversVoorbeeld();
   sessionStorage.removeItem('park-publicatie');
   $(statusId).textContent = statusId==='algemeen-status'
     ? 'Gepubliceerd. De instellingen zijn actief voor alle nieuwe handtekeningen.'
