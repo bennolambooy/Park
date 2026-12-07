@@ -1,6 +1,6 @@
 import {toegang} from './gate.js?v=20261208-1';
 import {inloggen, uitloggen, isIngelogd, leesBestand, schrijfBestand} from './github.js?v=20260917-11';
-import {persoonlijkeLink, valideerPersoon, handtekening} from './signature.js?v=20260917-11';
+import {persoonlijkeLink, valideerPersoon, handtekening} from './signature.js?v=20261208-1';
 import {esc, leesPubliek, wachtOpPublicatie} from './shared.js?v=20260917-11';
 import {bloeikalender} from './calendar.js?v=20261208-1';
 import {ALGEMENE_VELDEN, algemeneTekst} from './general.js?v=20260917-11';
@@ -22,12 +22,12 @@ const VELD = Object.fromEntries(ALGEMENE_VELDEN.map(([key,label,,max])=>[key,{la
 const LABELS = {groet:'Groet', naam:'Naam', opening:'Parkpaviljoen',
   adres1:'Straat en huisnummer', adres2:'Postcode en plaats', website_tekst:'Website zoals je hem ziet', website_url:'Link naar de website',
   volgen:'Tekst vóór de sociale media', nieuwsbrief_url:'Link naar de nieuwsbrief', facebook_url:'Facebook', instagram_url:'Instagram', linkedin_url:'LinkedIn'};
-const veld=(key,{hint='',breed=false}={})=>'<label class="field'+(breed?' breed':'')+'">'+esc(LABELS[key]||VELD[key].label)+
+const veld=(key,{hint='',breed=false,kaal=false}={})=>'<label class="field'+(breed?' breed':'')+'">'+(kaal?'<span class="visually-hidden">'+esc(LABELS[key]||VELD[key].label)+'</span>':esc(LABELS[key]||VELD[key].label))+
   '<input data-algemeen="'+key+'" type="'+(key.endsWith('_url')?'url':'text')+'" required maxlength="'+VELD[key].max+'"'+(key.endsWith('_url')?' inputmode="url" spellcheck="false"':'')+'>'+
   (hint?'<small class="hint">'+esc(hint)+'</small>':'')+'</label>';
 $('algemeen-velden').innerHTML=
-  veld('groet')+veld('opening',{breed:true})+
-  '<label class="vinkje"><input id="toon-adres" type="checkbox" name="toon_adres"> Adres tonen</label>'+
+  veld('groet',{kaal:true})+veld('opening',{breed:true,kaal:true})+
+  '<div class="vinkjes"><label class="vinkje"><input id="toon-adres" type="checkbox" name="toon_adres"> Adres tonen</label><label class="vinkje"><input id="toon-blok" type="checkbox" name="toon_blok"> Bloei en agenda tonen</label></div>'+
   '<details class="groep meer-groep"><summary>Meer</summary>'+
     veld('naam',{breed:true})+
     '<div class="velden-2">'+veld('adres1')+veld('adres2')+'</div>'+
@@ -41,7 +41,7 @@ function toonVoorbeeld(){
   try{
     const algemeen=algemeneTekst(Object.fromEntries([...$('algemeen-velden').querySelectorAll('input[data-algemeen]')].map(el=>[el.dataset.algemeen,el.value])));
     const stijl=gekozenStijl();
-    $('algemeen-voorbeeld').innerHTML=handtekening(null,{basis,algemeen,toonAdres:$('toon-adres').checked,logovariant:stijl==='random'?'groen':stijl}).html;
+    $('algemeen-voorbeeld').innerHTML=handtekening(null,{basis,algemeen,toonAdres:$('toon-adres').checked,toonBlok:$('toon-blok').checked,logovariant:stijl==='random'?'groen':stijl}).html;
   }catch(e){$('algemeen-voorbeeld').innerHTML='<p class="fine">'+esc(e.message)+'</p>';}
 }
 $('algemeen-form').addEventListener('input',toonVoorbeeld);
@@ -51,7 +51,7 @@ function vulAlgemeen(){
   algemeenNaam=data.naam;renderPersonen();
   if(!algemeenDirty){
     for(const veld of $('algemeen-velden').querySelectorAll('input[data-algemeen]'))veld.value=data[veld.dataset.algemeen];
-    $('toon-adres').checked=instellingen.toon_adres===true;
+    $('toon-adres').checked=instellingen.toon_adres===true;$('toon-blok').checked=instellingen.toon_blok!==false;
     const stijl=['random','seizoen','groen'].includes(instellingen.logostijl)?instellingen.logostijl:'random';
     document.querySelector('input[name="logostijl"][value="'+stijl+'"]').checked=true;
   }
@@ -84,7 +84,7 @@ $('algemeen-form').addEventListener('submit',async event=>{
   event.preventDefault();if(instellingenBezig)return;
   try{
     const algemeen=algemeneTekst(Object.fromEntries([...$('algemeen-velden').querySelectorAll('input[data-algemeen]')].map(el=>[el.dataset.algemeen,el.value])));
-    if(await bewaarInstellingen({algemeen,logostijl:gekozenStijl(),toon_adres:$('toon-adres').checked},'algemeen-status')){algemeenDirty=false;vulAlgemeen();}
+    if(await bewaarInstellingen({algemeen,logostijl:gekozenStijl(),toon_adres:$('toon-adres').checked,toon_blok:$('toon-blok').checked},'algemeen-status')){algemeenDirty=false;vulAlgemeen();}
   }catch(e){$('algemeen-status').textContent=e.message;}
 });
 function parkVandaag() {
@@ -109,14 +109,14 @@ function resetForm() {
 }
 function persoonVoorbeeld(){
   let p={id:'voorbeeld-profiel',naam:$('naam').value||'Naam',functie:$('functie').value||'Functie',telefoon:$('telefoon').value};
-  try{$('persoon-voorbeeld').innerHTML=handtekening(p,{basis,algemeen:instellingen.algemeen,toonAdres:instellingen.toon_adres===true,logovariant:'groen'}).html;}
+  try{$('persoon-voorbeeld').innerHTML=handtekening(p,{basis,algemeen:instellingen.algemeen,toonAdres:instellingen.toon_adres===true,toonBlok:instellingen.toon_blok!==false,logovariant:'groen'}).html;}
   catch(e){$('persoon-voorbeeld').innerHTML='<p class="fine">'+esc(e.message)+'</p>';}
 }
 function gekozenStijl() {
   return document.querySelector('input[name="logostijl"]:checked')?.value || 'random';
 }
 function instellingenGewijzigd() {
-  return isIngelogd() && (algemeenDirty || gekozenStijl() !== (instellingen.logostijl || 'random') || $('toon-adres').checked !== (instellingen.toon_adres === true));
+  return isIngelogd() && (algemeenDirty || gekozenStijl() !== (instellingen.logostijl || 'random') || $('toon-adres').checked !== (instellingen.toon_adres === true) || $('toon-blok').checked !== (instellingen.toon_blok !== false));
 }
 window.addEventListener('park-uitloggen', event => {
   if(personenBezig || instellingenBezig || kalender.bezig) {

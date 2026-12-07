@@ -1,4 +1,4 @@
-import {handtekening, kiesLogovariant} from './signature.js?v=20261009-1';
+import {handtekening, kiesLogovariant} from './signature.js?v=20261208-1';
 import {leesPubliek, kopieer, kopieerHtmlTekst, esc} from './shared.js?v=20260917-11';
 import {toegang} from './gate.js?v=20261208-1';
 import {algemeneTekst} from './general.js?v=20260917-11';
@@ -9,7 +9,7 @@ const smal = matchMedia('(max-width: 900px)');
 let agenda = null, logo = kiesLogovariant(), klaar = false;
 let items = [], gekozen = null;
 const basis = new URL('./', location.href).href;
-const maakHandtekening=(p,opties={})=>handtekening(p,{basis,algemeen:agenda?.algemeen,toonAdres:agenda?.toon_adres===true,logovariant:logo,...opties});
+const maakHandtekening=(p,opties={})=>handtekening(p,{basis,algemeen:agenda?.algemeen,toonAdres:agenda?.toon_adres===true,toonBlok:agenda?.toon_blok!==false,logovariant:logo,...opties});
 const VOORBEELD = {id:'voorbeeld-profiel', naam:'Robin van het Park', functie:'Medewerker · Stichting het Park', telefoon:'010 123 45 67'};
 
 function teken() {

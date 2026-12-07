@@ -25,7 +25,7 @@ export function kiesLogovariant(stijl = 'random', random = Math.random) {
   return stijl === 'random' ? (random() < 0.5 ? 'groen' : 'seizoen') : stijl;
 }
 
-export function handtekening(persoon, {basis = SITE, beelden = BEELDEN, versie = '', logovariant, toonAdres = false, algemeen} = {}) {
+export function handtekening(persoon, {basis = SITE, beelden = BEELDEN, versie = '', logovariant, toonAdres = false, toonBlok = true, algemeen} = {}) {
   const p = persoon ? valideerPersoon(persoon) : null;
   const a = algemeneTekst(algemeen);
   const variant = logovariant ?? kiesLogovariant();
@@ -57,13 +57,13 @@ export function handtekening(persoon, {basis = SITE, beelden = BEELDEN, versie =
     // Keep explicit fallback dimensions for Mac Mail, but constrain only the
     // image to its container. The stable 900:120 canvas has the same 420:56 ratio.
     // No percentage-width wrapper: Mail can freeze that wrapper when pasting.
-    '<a href="' + WEBSITE + '/agenda" style="text-decoration:none">' +
+    (toonBlok ? '<a href="' + WEBSITE + '/agenda" style="text-decoration:none">' +
     '<img src="' + asset('handtekening-mail.png') + '" width="420" height="56" alt="Nu in bloei en in de agenda van het Park — bekijk de actuele agenda" ' +
-    'style="display:block;border:0;width:420px;max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#00752e"></a>';
+    'style="display:block;border:0;width:420px;max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#00752e"></a>' : '');
   const tekst = [a.groet+'\n\n'+(p ? p.naam + '\n' + p.functie + (p.telefoon ? '\n' + p.telefoon : '') : a.naam),
     'het Park',
     a.website_tekst+'\n' + (toonAdres ? a.adres1+'\n'+a.adres2+'\n\n' : '') +
     a.opening+'\n\n'+a.volgen+' nieuwsbrief, Facebook, Instagram en LinkedIn.',
-    'Nu in bloei en in de agenda: ' + WEBSITE + '/agenda'].filter(Boolean).join('\n\n');
+    toonBlok ? 'Nu in bloei en in de agenda: ' + WEBSITE + '/agenda' : ''].filter(Boolean).join('\n\n');
   return {html, tekst};
 }

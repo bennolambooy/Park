@@ -22,7 +22,7 @@
     <div id="beheer" hidden>
         <section class="sectie" id="bloeikalender" aria-labelledby="bloei-kop">
           <div class="sectiekop"><h2 id="bloei-kop">Bloei</h2><button id="bloei-toevoegen" type="button" class="secondary" aria-expanded="false" aria-controls="bloei-nieuw">Toevoegen</button></div>
-          <fieldset id="bloei-velden" class="bloei-velden bloei-twee" aria-label="Bloei" hidden>
+          <fieldset id="bloei-velden" class="bloei-velden" aria-label="Bloei" hidden>
             <div class="bloei-nu"><h3>Bloeit nu</h3>
             <form id="bloei-nieuw" class="bloei-editor" hidden>
               <label class="field bloei-tekst">Wat bloeit er?<input id="bloei-nieuw-tekst" required maxlength="70" autocomplete="off"></label>
@@ -57,10 +57,10 @@
           <div id="editorvlak" class="editorvlak">
             <div id="algemeen-editor" class="editor" hidden>
               <form id="algemeen-form"><fieldset id="algemeen-velden" class="bloei-velden"></fieldset>
-                <fieldset class="kleurkeuze groep"><legend>Logokleur</legend>
-                  <label class="kleur-optie"><input type="radio" name="logostijl" value="random" checked><span class="logo-paar" aria-hidden="true"><img src="woordbeeld-groen.png" alt=""><img src="woordbeeld-seizoen.png" alt=""></span>Wisselend</label>
-                  <label class="kleur-optie"><input type="radio" name="logostijl" value="seizoen"><img src="woordbeeld-seizoen.png" alt="" aria-hidden="true">Seizoen</label>
-                  <label class="kleur-optie"><input type="radio" name="logostijl" value="groen"><img src="woordbeeld-groen.png" alt="" aria-hidden="true">Groen</label>
+                <fieldset class="kleurkeuze groep"><legend class="visually-hidden">Logokleur</legend><span class="kleur-kop">Logo</span>
+                  <label class="kleur-optie"><input type="radio" name="logostijl" value="random" checked>Wisselend</label>
+                  <label class="kleur-optie"><input type="radio" name="logostijl" value="seizoen">Seizoen</label>
+                  <label class="kleur-optie"><input type="radio" name="logostijl" value="groen">Groen</label>
                 </fieldset>
                 <div class="actions opslaan-rij"><button id="algemeen-opslaan">Opslaan</button><button type="button" id="algemeen-annuleren" class="tekstlink">Annuleren</button></div>
               </form>
@@ -69,9 +69,9 @@
             </div>
             <div id="persoon-editor" class="editor" hidden><h3 id="formulier-titel" class="visually-hidden">Medewerker toevoegen</h3>
               <form id="persoon-form">
-                <div class="velden-2"><label class="field">Naam<input id="naam" required maxlength="100" autocomplete="off"></label>
-                <label class="field">Functie<input id="functie" required maxlength="140" autocomplete="off"></label></div>
-                <label class="field">Telefoon<input id="telefoon" type="tel" maxlength="40" autocomplete="off"></label>
+                <div class="velden-2"><label class="field"><span class="visually-hidden">Naam</span><input id="naam" placeholder="Naam" required maxlength="100" autocomplete="off"></label>
+                <label class="field"><span class="visually-hidden">Functie</span><input id="functie" placeholder="Functie" required maxlength="140" autocomplete="off"></label></div>
+                <label class="field"><span class="visually-hidden">Telefoon</span><input id="telefoon" placeholder="Telefoon" type="tel" maxlength="40" autocomplete="off"></label>
                 <div class="actions opslaan-rij"><button id="opslaan">Opslaan</button><button type="button" id="annuleren" class="tekstlink">Annuleren</button></div>
               </form>
               <p id="persoon-status" class="status" role="status" aria-live="polite"></p>

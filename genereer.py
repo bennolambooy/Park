@@ -145,6 +145,7 @@ def schrijf_agenda(events, dag, gekozen, instellingen, waarschuwing=""):
     data = {"bijgewerkt": dag.isoformat(),
             "logostijl": instellingen.get("logostijl", "random"),
             "toon_adres": instellingen.get("toon_adres") is True,
+            "toon_blok": instellingen.get("toon_blok") is not False,
             "algemeen": instellingen.get("algemeen", {}),
             "vastgezet_id": instellingen.get("vastgezet_id", ""),
             "vastgezet_titel": instellingen.get("vastgezet_titel", ""),

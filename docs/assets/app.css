@@ -80,8 +80,9 @@ details:not([open]) .knop-open .open,details[open] .knop-open .dicht{display:non
 /* Beheer: lijsten met rijen */
 .nu-label{display:block;color:var(--groen);margin-top:2px}
 .sub.tel:empty{display:none}
-.bloei-twee{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;align-items:start}.bloei-jaar{grid-column:2/4}
-.bloei-twee h3{margin:24px 0 4px}
+.bloei-jaar h3{margin-top:40px}
+.bloei-nu h3,.bloei-jaar h3{margin:24px 0 4px}
+#agenda .bloei-acties{justify-self:end}
 .bloei-jaar .kal{margin-top:12px}
 #agenda .rij{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px}
 #agenda .rij-tekst{grid-column:1/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:baseline}
@@ -108,13 +109,15 @@ details.sectie:not([open])>summary.sectiekop{border-bottom:0;padding-bottom:0;ma
 
 /* Jaaroverzicht */
 .kal{position:relative;overflow:auto;max-height:560px;border:1px solid var(--lijn);border-radius:10px;background:#fff}
-.kalbinnen{min-width:620px}.kalkop{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--lijn)}
-.kalkop,.kalrij{display:grid;grid-template-columns:280px repeat(24,minmax(0,1fr));align-items:center}
+.kalbinnen{min-width:1000px}.kalkop{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--lijn)}
+.kalkop,.kalrij{display:grid;grid-template-columns:320px 150px 150px repeat(24,minmax(0,1fr));align-items:center}
 .kalkop{font-size:12px;color:var(--zacht);text-align:center;padding:8px 0}
 .kalkop>span:first-child{text-align:left;padding-left:12px}
-button.kalrij{width:100%;border:0;border-top:1px solid var(--lijn);border-radius:0;background:#fff;color:var(--groen);padding:0;text-align:left;font-size:14px}
-button.kalrij:hover{filter:none;background:var(--tint)}
-.kalrij>*{grid-row:1}.kalrij[aria-expanded="true"]{background:var(--vlak)}
+.kalrij{border-top:1px solid var(--lijn);background:#fff;font-size:14px}.kalrij>*{grid-row:1}.kalrij.open{background:var(--vlak)}
+button.kallabel{border:0;border-radius:0;color:var(--groen);text-align:left;font-size:14px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+button.kallabel:hover{filter:none;text-decoration-color:currentColor}
+.kalkeuze{padding:4px 8px 4px 0}.kalkeuze select{width:100%;border:1px solid var(--lijn);border-radius:6px;background:#fff;color:var(--groen);padding:4px 6px;font-size:13px}
+.kalkop>span:nth-child(2),.kalkop>span:nth-child(3){text-align:left}
 .kalrij:focus-visible{outline-offset:-3px}
 .kallabel{position:sticky;left:0;background:inherit;z-index:1;padding:8px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--lijn)}
 .kallabel.inpool{font-weight:700}
@@ -122,6 +125,7 @@ button.kalrij:hover{filter:none;background:var(--tint)}
 
 /* Formulieren */
 .field{display:block;margin:0 0 20px;font-size:14px}
+.editor .field{margin-bottom:12px}.field input::placeholder{color:var(--zacht);opacity:.7}
 .field input,.field select{display:block;width:100%;margin-top:6px;border:1px solid var(--groen);border-radius:8px;background:#fff;
   padding:9px 12px;font-size:16px;line-height:24px;color:var(--groen)}
 .velden-2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.velden-3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px}
@@ -130,12 +134,13 @@ button.kalrij:hover{filter:none;background:var(--tint)}
 .editor .opslaan-rij{margin:4px 0 24px}
 .editor .vel{margin-top:8px}
 #persoon-extra{margin-top:20px}#persoon-extra .verwijder-link{margin-left:auto}
+.vinkjes{display:flex;gap:24px;flex-wrap:wrap}.vinkjes .vinkje{margin-bottom:12px}
 .vinkje{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 20px}
 .vinkje input{width:18px;height:18px;accent-color:var(--groen);margin:0}
 .groep{border:0;padding:0;margin:0 0 20px;min-width:0}
 .groep>legend{font-size:14px;padding:0;margin-bottom:8px}
-.kleurkeuze{display:flex;flex-wrap:wrap;gap:8px}
-.kleur-optie{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--lijn);border-radius:10px;padding:8px 14px;font-size:15px;cursor:pointer}
+.kleurkeuze{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}.kleur-kop{font-size:15px;margin-right:6px}
+.kleur-optie{display:inline-flex;align-items:center;border:1px solid var(--lijn);border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer;background:#fff}
 .kleur-optie input{position:absolute;opacity:0;pointer-events:none}
 .kleur-optie:has(input:checked){border-color:var(--groen);background:var(--vlak)}
 .kleur-optie:has(input:focus-visible){outline:2px solid var(--groen);outline-offset:2px}
@@ -169,10 +174,10 @@ button.kalrij:hover{filter:none;background:var(--tint)}
   .voorbeeld,.editorvlak{position:static}
   .vel{padding:16px}
   .hulp-kolommen{grid-template-columns:1fr;gap:24px}
-  .bloei-twee{grid-template-columns:minmax(0,1fr)}.bloei-jaar{grid-column:1}
+
   .rij{flex-wrap:wrap;row-gap:0}.bloei-acties{width:100%;gap:24px}.bloei-acties .tekstlink{padding:10px 0 2px}
   .velden-2,.velden-3{grid-template-columns:1fr}.half{max-width:none}
   .bloei-editor{grid-template-columns:1fr}
-  .kalkop,.kalrij{grid-template-columns:190px repeat(24,minmax(0,1fr))}
+  .kalkop,.kalrij{grid-template-columns:190px 130px 130px repeat(24,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:no-preference){button,.button{transition:background .15s,filter .15s}}

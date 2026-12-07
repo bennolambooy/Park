@@ -80,13 +80,15 @@ export function bloeikalender(root) {
   }
   function renderJaar(behoudEditor=false) {
     const order=data.entries.map((e,i)=>({e,i})).sort((a,b)=>idx(a.e.van)-idx(b.e.van)||a.e.tekst.localeCompare(b.e.tekst,'nl'));
-    $('bloei-jaar').innerHTML='<div class="kal"><div class="kalbinnen"><div class="kalkop"><span>'+parkDatum().getFullYear()+'</span>'+MAANDEN.map(m=>'<span style="grid-column:span 2" title="'+m+'">'+m.slice(0,3)+'</span>').join('')+'</div>'+
+    const keuze=(i,veld,w)=>'<select data-i="'+i+'" data-rijveld="'+veld+'" aria-label="'+(veld==='van'?'Van':'Tot')+'">'+opties(w)+'</select>';
+    $('bloei-jaar').innerHTML='<div class="kal"><div class="kalbinnen"><div class="kalkop"><span>'+parkDatum().getFullYear()+'</span><span>Van</span><span>Tot</span>'+MAANDEN.map(m=>'<span style="grid-column:span 2" title="'+m+'">'+m.slice(0,3)+'</span>').join('')+'</div>'+
       order.map(({e,i})=>{
         const v=idx(e.van),t=idx(e.tot), stukken=v<=t?[[v,t]]:[[v,23],[0,t]];
-        return '<button type="button" class="kalrij" data-edit="'+i+'" aria-expanded="'+(edit===i)+'" aria-label="'+esc(e.tekst+', '+label(v)+' tot '+label(t)+(gepauzeerd(e)?', uitgebloeid':''))+'">'+
-          '<span class="kallabel'+(actief(e)&&!gepauzeerd(e)&&!overgeslagen(e)?' inpool':'')+'">'+esc(e.tekst)+'</span>'+
-          '<span class="nucol" style="grid-column:'+(nu()+2)+'" aria-hidden="true"></span>'+
-          stukken.map(([a,b])=>'<span class="bloeibalk'+(gepauzeerd(e)?' gepauzeerd':'')+'" style="grid-column:'+(a+2)+' / '+(b+3)+'" aria-hidden="true"></span>').join('')+'</button>';
+        return '<div class="kalrij'+(edit===i?' open':'')+'">'+
+          '<button type="button" class="kallabel'+(actief(e)&&!gepauzeerd(e)&&!overgeslagen(e)?' inpool':'')+'" data-edit="'+i+'" aria-expanded="'+(edit===i)+'" title="Tekst aanpassen, uitgebloeid melden of verwijderen">'+esc(e.tekst)+'</button>'+
+          '<span class="kalkeuze">'+keuze(i,'van',v)+'</span><span class="kalkeuze">'+keuze(i,'tot',t)+'</span>'+
+          '<span class="nucol" style="grid-column:'+(nu()+4)+'" aria-hidden="true"></span>'+
+          stukken.map(([a,b])=>'<span class="bloeibalk'+(gepauzeerd(e)?' gepauzeerd':'')+'" style="grid-column:'+(a+4)+' / '+(b+5)+'" aria-hidden="true"></span>').join('')+'</div>';
       }).join('')+'</div></div>';
     if(!behoudEditor)$('bloei-bewerken').innerHTML=edit===null?'':editor(data.entries[edit],edit);
     // Start the year view at what blooms now, not in January.
@@ -116,6 +118,12 @@ export function bloeikalender(root) {
       renderWeek();renderJaar();status('');$('bloei-herlaad').hidden=true;
     } catch(e) { status(e.message);$('bloei-herlaad').hidden=false; }
   }
+  $('bloei-jaar').addEventListener('change',event=>{
+    const veld=event.target.dataset.rijveld;if(!veld||bezig)return;
+    data.entries[Number(event.target.dataset.i)][veld]=periode(Number(event.target.value));
+    gewijzigd();renderJaar(true);
+    if(edit!==null)$('bloei-bewerken').innerHTML=editor(data.entries[edit],edit);
+  });
   $('bloei-jaar').addEventListener('click',event=>{
     const b=event.target.closest('[data-edit]');if(!b||bezig)return;
     const i=Number(b.dataset.edit);edit=edit===i?null:i;renderJaar();
