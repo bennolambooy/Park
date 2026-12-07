@@ -68,6 +68,16 @@ class AgendaTests(unittest.TestCase):
             self.assertIn("Bekend evenement", genereer.kies_event(date(2026, 10, 10))[0])
             self.assertTrue(json.loads((Path(tmp) / "agenda.json").read_text())["waarschuwing"])
 
+    def test_outage_without_local_copy_uses_published_agenda(self):
+        vorige = json.dumps({"events": [{"id": "evt", "titel": "Gepubliceerd evenement",
+            "start": "2026-10-11", "eind": "2026-10-11", "tijd": "10:00"}]}).encode()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(genereer, "DOCS", Path(tmp)), \
+             patch.object(genereer, "haal_agenda", side_effect=OSError("offline")), \
+             patch.object(genereer, "haal", return_value=vorige) as haal, \
+             patch.object(genereer, "lees_instellingen", return_value={}):
+            self.assertIn("Gepubliceerd evenement", genereer.kies_event(date(2026, 10, 10))[0])
+            haal.assert_called_once_with(genereer.PUBLIEK_URL + "agenda.json")
+
     def test_season_boundaries(self):
         for d, kleur in [(date(2026,3,20), "winter"), (date(2026,3,21), "lente"),
                          (date(2026,6,21), "zomer"), (date(2026,9,21), "herfst"),
