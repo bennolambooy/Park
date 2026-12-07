@@ -55,6 +55,32 @@
       "bron": "alle lijsten, Ilex aquifolium"
     },
     {
+      "tekst": "Geurende gele mahonia langs de paden",
+      "van": [
+        11,
+        2
+      ],
+      "tot": [
+        3,
+        1
+      ],
+      "prio": 2,
+      "bron": "gebied 10 (2021) + gebieden 1+7 (2022), Mahonia japonica"
+    },
+    {
+      "tekst": "Geurende Sarcococca langs de hoofdroute",
+      "van": [
+        1,
+        1
+      ],
+      "tot": [
+        3,
+        1
+      ],
+      "prio": 2,
+      "bron": "hoofdroute 2025, Sarcococca hookeriana var. humilis"
+    },
+    {
       "tekst": "Lenterozen (Helleborus) in de schaduwvakken",
       "van": [
         2,
@@ -65,7 +91,7 @@
         1
       ],
       "prio": 2,
-      "bron": "hoofdroute (2.230) + vak 11 (15.191)"
+      "bron": "hoofdroute 2025 (2.230), H. orientalis + H. foetidus"
     },
     {
       "tekst": "Duizenden krokussen in het gras",
