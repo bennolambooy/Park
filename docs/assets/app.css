@@ -154,3 +154,12 @@ h2,h3{font-weight:400}
 @media(max-width:900px){.algemeen-indeling{grid-template-columns:1fr}.algemeen-voorbeeld{grid-column:1;grid-row:1;position:static}.algemeen-indeling>form{grid-row:2}}
 @media(max-width:600px){.velden-2,.velden-3{grid-template-columns:1fr}}
 .groep>legend{float:left;width:100%}.groep>legend+*{clear:both}
+/* Logokleur compact: één rij kleine keuzes */
+.kleurkeuze.groep{gap:8px;flex-wrap:wrap}
+.kleurkeuze.groep .kleur-optie{flex:0 1 auto;min-width:0;flex-direction:row;align-items:center!important;gap:10px!important;padding:10px 38px 10px 12px}
+.kleurkeuze.groep .kleur-optie input{top:50%;transform:translateY(-50%)}
+.kleurkeuze.groep .kleur-optie small{display:none}
+.kleurkeuze.groep .kleur-optie img{width:64px}.kleurkeuze.groep .kleur-optie .logo-paar img{width:48px}.kleurkeuze.groep .logo-paar{height:auto}
+.meer-groep{margin:4px 0 0}.meer-groep .fine{margin-bottom:12px}
+.algemeen-indeling form>.fine{margin:10px 0 0}
+.kleurkeuze.groep{margin-bottom:0;padding-bottom:16px}.meer-groep{border-top:1px solid #cfe0d3;padding-top:14px}
