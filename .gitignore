@@ -13,3 +13,14 @@ docs/fonts/
 test-results/
 node_modules/
 .DS_Store
+
+# gemaakt door genereer.py; gaat direct naar GitHub Pages, niet in Git
+docs/index.html
+docs/agenda.json
+docs/bloei.json
+docs/personen.json
+docs/handtekening.png
+docs/handtekening-mail.png
+docs/handtekening.txt
+docs/woordbeeld-groen.png
+docs/woordbeeld-seizoen.png
