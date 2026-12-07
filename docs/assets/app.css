@@ -219,6 +219,6 @@ button:not(.small):not(.tekstlink):not(.naam-rij):not(.kallabel){padding:10px 18
   #agenda .rij-tekst{grid-column:1;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:24px}
 }
 @media(max-width:900px){
-  .shell{padding:22px 18px 42px}.topbar{margin-bottom:30px}
+  .shell{padding:22px 18px 42px}.topbar{margin-bottom:30px;gap:16px}.brand img{width:112px}nav{gap:16px}
   .sectie,details.sectie,.werkvlak.blok{padding:21px}.werkvlak.blok{padding:4px 21px 21px}details.hulp{padding:0}
 }
