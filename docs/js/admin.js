@@ -130,7 +130,7 @@ window.addEventListener('park-uitloggen', event => {
 function renderPersonen() {
   const rij=(kies,naam,sub,attr)=>'<li><button type="button" class="naam-rij" data-kies="'+esc(kies)+'" '+attr+' aria-pressed="'+(kies===keuze)+'"><span class="naam">'+esc(naam)+'</span>'+sub+'</button></li>';
   $('personenlijst').innerHTML = rij('algemeen',algemeenNaam,'','id="algemeen-bewerken"')+personen.map(p =>
-    rij(p.id,p.naam,'<span class="sub">'+esc(p.functie)+(p.telefoon?' · '+esc(p.telefoon):'')+'</span>','data-bewerk="'+esc(p.id)+'"')
+    rij(p.id,p.naam,'<span class="sub">'+esc(p.functie)+'</span><span class="sub tel">'+esc(p.telefoon||'')+'</span>','data-bewerk="'+esc(p.id)+'"')
   ).join('');
   $('persoon-extra').innerHTML=bewerkId ? '<a class="tekstlink" target="_blank" rel="noopener" href="'+esc(persoonlijkeLink(bewerkId,basis))+'">Bekijk</a><button type="button" class="tekstlink" data-link="'+esc(bewerkId)+'">Kopieer link</button><button type="button" class="tekstlink verwijder-link" data-verwijder="'+esc(bewerkId)+'">Verwijderen</button>' : '';
   for (const button of $('persoon-extra').querySelectorAll('button')) button.disabled = personenBezig;
@@ -153,7 +153,7 @@ function renderAgenda() {
     const pinned = vast === ev.id;
     const nu = pinned || (!vast && agenda.gekozen_id === ev.id);
     return '<div class="agenda-item rij'+(nu?' nu':'')+'"><div class="rij-tekst"><span class="naam">' + esc(ev.titel) + '</span><span class="sub">' +
-      esc(ev.tekst.slice(ev.titel.length + 3)) + (nu ? ' · in de handtekening' : '') + '</span>' +
+      esc(ev.tekst.slice(ev.titel.length + 3)) + (nu ? '<span class="nu-label">In de handtekening</span>' : '') + '</span>' +
       '</div><div class="bloei-acties"><button class="tekstlink" data-pin="' + esc(pinned ? '' : ev.id) + '" aria-pressed="'+pinned+'"' +
       (instellingenBezig ? ' disabled' : '') + '>' + (pinned ? 'Losmaken' : 'Vastzetten') + '</button><button class="tekstlink" data-agenda-skip="'+esc(ev.id)+'" data-start="'+esc(ev.start)+'" title="Niet tonen in de handtekening" aria-label="'+esc(ev.titel+': overslaan')+'"'+(instellingenBezig?' disabled':'')+'>Overslaan</button></div></div>';
   }).join('') || '<p class="empty">Er zijn momenteel geen evenementen beschikbaar.</p>';

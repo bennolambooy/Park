@@ -51,7 +51,7 @@ button.gekopieerd{background:var(--groen);color:#fff}
 .werkvlak>.namen,.werkvlak>.lijstkolom{grid-column:1/3}.voorbeeld,.editorvlak{grid-column:3}
 .namen{list-style:none;margin:0;padding:0}
 .namen>li{border-bottom:1px solid var(--lijn)}
-.naam-rij{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:baseline;width:100%;margin:0;
+.naam-rij{display:grid;grid-template-columns:calc(50% - 16px) minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:baseline;width:100%;margin:0;
   text-align:left;background:none;border:0;border-radius:0;color:var(--groen);padding:18px 0}
 .naam-rij:hover:not(:disabled){filter:none}.naam-rij:hover .naam{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .naam-rij[aria-pressed="true"] .naam{font-weight:700}
@@ -69,6 +69,7 @@ button.gekopieerd{background:var(--groen);color:#fff}
 
 /* Hulp */
 details.sectie{margin-top:32px}
+details.hulp{background:none;padding:0 32px;margin-top:40px}details.hulp h2{font-size:20px}details.hulp .sectiekop{min-height:0}
 .werkvlak.blok{background:var(--tint);border-radius:10px;padding:16px 32px 36px}
 summary.sectiekop::-webkit-details-marker{display:none}
 details:not([open]) .knop-open .open,details[open] .knop-open .dicht{display:none}
@@ -77,6 +78,8 @@ details:not([open]) .knop-open .open,details[open] .knop-open .dicht{display:non
 .vanzelf{margin-top:32px}
 
 /* Beheer: lijsten met rijen */
+.nu-label{display:block;color:var(--groen);margin-top:2px}
+.sub.tel:empty{display:none}
 .bloei-twee{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;align-items:start}.bloei-jaar{grid-column:2/4}
 .bloei-twee h3{margin:24px 0 4px}
 .bloei-jaar .kal{margin-top:12px}
@@ -155,7 +158,7 @@ button.kalrij:hover{filter:none;background:var(--tint)}
   h1{font-size:44px;margin:8px 0 28px}
   .kop-rij{flex-direction:column;align-items:flex-start;gap:20px;margin-bottom:32px}
   .werkvlak{grid-template-columns:minmax(0,1fr)}.werkvlak>*{grid-column:1/-1!important}
-  .sectie,details.sectie{margin-top:20px;padding:20px 20px 28px}.werkvlak.blok{padding:4px 20px 24px}
+  .sectie,details.sectie{margin-top:20px;padding:20px 20px 28px}details.hulp{padding:0 20px;margin-top:32px}.werkvlak.blok{padding:4px 20px 24px}
   .naam-rij{display:flex;flex-direction:column;gap:2px}
   #agenda .rij,#agenda .rij-tekst{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
   .sectiekop{padding-bottom:12px}h2{font-size:24px}

@@ -22,7 +22,7 @@ function renderLijst() {
   $('lijst').innerHTML = items.map((item, n) =>
     '<li><button type="button" class="naam-rij" data-kies="' + n + '" aria-pressed="' + (n === gekozen) + '" aria-controls="voorbeeld">' +
     '<span class="naam">' + esc(item.naam) + '</span>' +
-    (item.functie ? '<span class="sub">' + esc(item.functie) + (item.telefoon ? ' · ' + esc(item.telefoon) : '') + '</span>' : '') + '</button></li>').join('');
+    (item.functie ? '<span class="sub">' + esc(item.functie) + '</span><span class="sub tel">' + esc(item.telefoon || '') + '</span>' : '') + '</button></li>').join('');
   plaatsVoorbeeld();
 }
 
