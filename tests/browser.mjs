@@ -493,6 +493,7 @@ try {
   // Shared text editing, failure preservation, publication and all copy paths.
   assert.equal(await page.locator('#algemeen-editor').isVisible(),false);
   await page.locator('#algemeen-bewerken').click();
+  await page.locator('.meer-groep summary').click();
   assert.equal(await page.locator('[data-algemeen="naam"]').inputValue(),'Stichting het Park');
   await page.locator('[data-algemeen="groet"]').fill('Hartelijke groet,');
   await page.locator('[data-algemeen="naam"]').fill('Stichting het Park Rotterdam');

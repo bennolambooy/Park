@@ -1,6 +1,6 @@
 import {toegang} from './gate.js?v=20261207-1';
 import {inloggen, uitloggen, isIngelogd, leesBestand, schrijfBestand} from './github.js?v=20260917-11';
-import {persoonlijkeLink, valideerPersoon} from './signature.js?v=20260917-11';
+import {persoonlijkeLink, valideerPersoon, handtekening} from './signature.js?v=20260917-11';
 import {esc, leesPubliek, wachtOpPublicatie} from './shared.js?v=20260917-11';
 import {bloeikalender} from './calendar.js?v=20261207-1';
 import {ALGEMENE_VELDEN, algemeneTekst} from './general.js?v=20260917-11';
@@ -15,22 +15,52 @@ let bewerkId = null, dirty = false, personenBezig = false, instellingenBezig = f
 let personenPublicatie = 0, instellingenPublicatie = 0;
 let agendaUitgeklapt = false;
 let algemeenDirty = false;
-$('algemeen-velden').innerHTML=ALGEMENE_VELDEN.map(([key,label,,max])=>'<label class="field">'+esc(label)+'<input data-algemeen="'+key+'" type="'+(key.endsWith('_url')?'url':'text')+'" required maxlength="'+max+'"></label>').join('');
+// Fields grouped by what people recognise in the signature; links rarely change, so they start folded.
+const VELD = Object.fromEntries(ALGEMENE_VELDEN.map(([key,label,,max])=>[key,{label,max}]));
+const LABELS = {groet:'Groet', naam:'Naam bij de algemene handtekening', opening:'Tekst over het Parkpaviljoen',
+  adres1:'Straat en huisnummer', adres2:'Postcode en plaats', website_tekst:'Website zoals je hem ziet', website_url:'Link naar de website',
+  volgen:'Tekst vóór de sociale media', nieuwsbrief_url:'Link naar de nieuwsbrief', facebook_url:'Facebook', instagram_url:'Instagram', linkedin_url:'LinkedIn'};
+const veld=(key,{hint='',breed=false}={})=>'<label class="field'+(breed?' breed':'')+'">'+esc(LABELS[key]||VELD[key].label)+
+  '<input data-algemeen="'+key+'" type="'+(key.endsWith('_url')?'url':'text')+'" required maxlength="'+VELD[key].max+'"'+(key.endsWith('_url')?' inputmode="url" spellcheck="false"':'')+'>'+
+  (hint?'<small class="hint">'+esc(hint)+'</small>':'')+'</label>';
+$('algemeen-velden').innerHTML=
+  veld('groet')+veld('opening',{breed:true})+
+  '<label class="vinkje"><input id="toon-adres" type="checkbox" name="toon_adres"> Adres tonen in de handtekening</label>'+
+  '<details class="groep meer-groep"><summary>Meer instellingen</summary>'+
+    '<p class="fine">Deze gegevens veranderen bijna nooit.</p>'+
+    veld('naam',{breed:true,hint:'Alleen bij Algemeen. Collega’s zien hier hun eigen naam.'})+
+    '<div class="velden-2">'+veld('adres1')+veld('adres2')+'</div>'+
+    '<div class="velden-2">'+veld('website_tekst')+veld('website_url')+'</div>'+veld('volgen',{breed:true})+veld('nieuwsbrief_url',{breed:true})+
+    '<div class="velden-3">'+veld('facebook_url')+veld('instagram_url')+veld('linkedin_url')+'</div></details>';
+// Logo colour stays visible; the fold with rarely changed data comes last.
+$('algemeen-velden').querySelector('.meer-groep').before(document.querySelector('.kleurkeuze'));
+// A folded field with an error must open, otherwise the browser cannot show the message.
+$('algemeen-form').addEventListener('invalid',event=>{const d=event.target.closest('details');if(d)d.open=true;},true);
+function toonVoorbeeld(){
+  try{
+    const algemeen=algemeneTekst(Object.fromEntries([...$('algemeen-velden').querySelectorAll('input[data-algemeen]')].map(el=>[el.dataset.algemeen,el.value])));
+    const stijl=gekozenStijl();
+    $('algemeen-voorbeeld').innerHTML=handtekening(null,{basis,algemeen,toonAdres:$('toon-adres').checked,logovariant:stijl==='random'?'groen':stijl}).html;
+  }catch(e){$('algemeen-voorbeeld').innerHTML='<p class="fine">'+esc(e.message)+'</p>';}
+}
+$('algemeen-form').addEventListener('input',toonVoorbeeld);
+$('algemeen-form').addEventListener('change',toonVoorbeeld);
 function vulAlgemeen(){
   const data=algemeneTekst(instellingen.algemeen);
   $('algemeen-naam').textContent=data.naam;
   if(!algemeenDirty){
-    for(const veld of $('algemeen-velden').querySelectorAll('input'))veld.value=data[veld.dataset.algemeen];
+    for(const veld of $('algemeen-velden').querySelectorAll('input[data-algemeen]'))veld.value=data[veld.dataset.algemeen];
     $('toon-adres').checked=instellingen.toon_adres===true;
     const stijl=['random','seizoen','groen'].includes(instellingen.logostijl)?instellingen.logostijl:'random';
     document.querySelector('input[name="logostijl"][value="'+stijl+'"]').checked=true;
   }
+  toonVoorbeeld();
 }
 $('algemeen-bewerken').addEventListener('click',()=>{
   if(instellingenBezig)return;
   const open=$('algemeen-editor').hidden;
   $('algemeen-editor').hidden=!open;$('algemeen-bewerken').setAttribute('aria-expanded',String(open));
-  if(open)$('algemeen-velden').querySelector('input').focus();
+  if(open)$('algemeen-velden').querySelector('input[data-algemeen]').focus();
 });
 $('algemeen-form').addEventListener('input',()=>{algemeenDirty=true;$('algemeen-status').textContent='Nog niet opgeslagen.';});
 $('algemeen-annuleren').addEventListener('click',()=>{
@@ -40,7 +70,7 @@ $('algemeen-annuleren').addEventListener('click',()=>{
 $('algemeen-form').addEventListener('submit',async event=>{
   event.preventDefault();if(instellingenBezig)return;
   try{
-    const algemeen=algemeneTekst(Object.fromEntries([...$('algemeen-velden').querySelectorAll('input')].map(el=>[el.dataset.algemeen,el.value])));
+    const algemeen=algemeneTekst(Object.fromEntries([...$('algemeen-velden').querySelectorAll('input[data-algemeen]')].map(el=>[el.dataset.algemeen,el.value])));
     if(await bewaarInstellingen({algemeen,logostijl:gekozenStijl(),toon_adres:$('toon-adres').checked},'algemeen-status')){algemeenDirty=false;vulAlgemeen();}
   }catch(e){$('algemeen-status').textContent=e.message;}
 });
